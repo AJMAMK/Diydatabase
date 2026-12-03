@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DIY Database</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f8b8d%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DIY Database">
+  <meta name="theme-color" content="#0f2b46">
   <style>
 :root{
   --navy:#0f2b46; --navy2:#173d61; --teal:#0f8b8d; --teal-l:#e3f4f4;
@@ -209,6 +213,36 @@ main{max-width:980px;margin:0 auto;padding:16px 14px 80px}
 
 input[type=checkbox]{width:18px;height:18px;padding:0;margin:3px 0 0;flex:0 0 auto;accent-color:var(--teal);border-radius:4px}
 
+#settings-btn{position:relative}
+#settings-btn.has-badge::after{content:attr(data-badge);position:absolute;top:0;right:0;background:#e74c3c;color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px}
+.badge.wait{background:#fff3cd;color:#8a6100}
+
+/* v5 */
+.guide{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+.guide summary{cursor:pointer;font-weight:600;color:var(--navy)}
+.guide-body{font-size:14px}
+.guide-body h4{margin:12px 0 4px;color:var(--teal)}
+.guide-body ol{margin:0;padding-inline-start:1.3em}
+.guide-body li{margin:3px 0}
+.upload-more{gap:8px;margin-top:4px}
+.upload-more .btn{cursor:pointer}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0 8px;font-size:14px}
+.crumbs .crumb{color:var(--teal);cursor:pointer;font-weight:600}
+.folder-row{display:flex;gap:10px;align-items:center;background:#fffdf5;border:1px solid #f0e3b6;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.folder-row .grow{flex:1;min-width:0;font-weight:600}
+.badge.fold{background:#fff3cd;color:#8a6100}
+.main-tabs button{position:relative}
+.main-tabs button.has-badge::after{content:attr(data-badge);position:absolute;top:6px;right:8%;background:#e74c3c;color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px}
+.conv{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}
+.conv .grow{flex:1;min-width:0}
+.conv .last{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .unread{background:#e74c3c;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
+.thread-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#thread{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bub{max-width:80%;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--teal);color:#fff;border-color:var(--teal)}
+.bub .t{font-size:11px;opacity:.7;margin-top:3px}
+
 </style>
   <script>
 // =====================================================================
@@ -253,6 +287,13 @@ window.APP_CONFIG = {
   <div class="auth-card">
     <div class="brand big"><span class="logo">D</span><span class="app-name">DIY Database</span></div>
     <p class="tagline">Your personal medical library. Search every page, slide and minute of video you own.</p>
+    <div id="waiting" class="hidden" style="text-align:center">
+      <div style="font-size:44px">⏳</div>
+      <p id="waiting-text"></p>
+      <button type="button" class="btn primary wide" id="waiting-check">Check again</button>
+      <button type="button" class="link" id="waiting-other" style="margin-top:12px">Use another code</button>
+    </div>
+    <div id="auth-main">
 
     <div class="seg">
       <button type="button" data-auth-tab="signin" class="active">Sign in</button>
@@ -261,20 +302,50 @@ window.APP_CONFIG = {
     <form id="auth-form">
       <input type="email" id="auth-email" required placeholder="Email" autocomplete="email">
       <input type="password" id="auth-pass" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password">
+      <label class="toggle" style="margin:2px 0"><input type="checkbox" id="remember-me" checked> Keep me signed in on this device</label>
       <button type="submit" class="btn primary wide" id="auth-submit">Sign in</button>
     </form>
 
     <div class="divider"><span>or</span></div>
 
     <form id="code-form">
-      <label class="label">Open someone's shared library (no account needed)</label>
-      <input id="guest-name" placeholder="Your name (the library owner will see it)" style="width:100%;margin-bottom:8px" dir="auto">
+      <label class="label">Open someone's shared library (no account needed). The owner must accept you.</label>
+      <input id="guest-name" required minlength="2" placeholder="Your name (required, the owner will see it)" style="width:100%;margin-bottom:8px" dir="auto">
       <div class="row">
         <input id="code-input" placeholder="Library code, e.g. 7F3K9QX2" required autocapitalize="characters">
-        <button class="btn">Open</button>
+        <button class="btn">Send request</button>
       </div>
     </form>
     <p id="auth-msg" class="msg"></p>
+
+    <details class="guide">
+      <summary>📖 New here? Step-by-step guide</summary>
+      <div class="guide-body">
+        <h4>A) I want my own library</h4>
+        <ol>
+          <li>Tap <b>Create account</b> (top of this box).</li>
+          <li>Type your <b>email</b> and a <b>password</b> (6+ characters), keep <b>“Keep me signed in”</b> ticked, then tap <b>Create account</b>.</li>
+          <li>If asked, open the email we sent you and tap the confirmation link, then come back and <b>Sign in</b>.</li>
+          <li>Type a <b>name for your library</b>. People see this name, never your email.</li>
+          <li>Open <b>📚 Library</b> and upload PDFs, PowerPoints, photos, videos, or a whole folder.</li>
+          <li>Search in <b>🔎 Search</b> or ask questions in <b>✨ Ask AI</b>.</li>
+          <li>To share: tap <b>⚙︎</b> and copy your <b>library code</b>. You accept each person who asks to join.</li>
+        </ol>
+        <h4>B) I want to open someone's library</h4>
+        <ol>
+          <li>Ask the owner for their <b>library code</b>.</li>
+          <li>In the boxes above this guide, write <b>your name</b> and the <b>code</b>, then tap <b>Send request</b>.</li>
+          <li>Wait until the owner <b>accepts</b> you, then open the website again (or tap <b>Check again</b>).</li>
+          <li>You can search, open files, ask the AI and send <b>💬 Messages</b> to the owner.</li>
+        </ol>
+        <h4>📱 Put it on your home screen</h4>
+        <ol>
+          <li>iPhone/iPad: tap the <b>Share ⬆️</b> button in Safari, then <b>Add to Home Screen</b>.</li>
+          <li>Android: tap <b>⋮</b>, then <b>Add to Home screen</b>.</li>
+        </ol>
+      </div>
+    </details>
+    </div>
   </div>
 </section>
 
@@ -290,6 +361,7 @@ window.APP_CONFIG = {
     <button data-tab="search" class="active">🔎 Search</button>
     <button data-tab="ai">✨ Ask AI</button>
     <button data-tab="library">📚 Library</button>
+    <button data-tab="msg" id="msg-tab-btn">💬 Messages</button>
   </nav>
 
   <main>
@@ -311,7 +383,8 @@ window.APP_CONFIG = {
         <div class="refine-head"><b>Refine your search</b><button type="button" class="link" id="refine-reset">Reset</button></div>
         <div class="refine-cols">
           <div><div class="filter-title">Subject</div><div id="subject-filters" class="checklist"></div></div>
-          <div><div class="filter-title">Content type</div><div id="type-filters" class="checklist"></div></div>
+          <div><div class="filter-title">Content type</div><div id="type-filters" class="checklist"></div>
+            <div class="filter-title" style="margin-top:12px">Folder</div><div id="folder-filters" class="checklist"></div></div>
           <div><div class="filter-title">Search options</div>
             <label class="check"><input type="checkbox" id="smart-toggle"><span>Include synonyms, abbreviations and the Arabic/English translation (AI)</span></label></div>
         </div>
@@ -333,6 +406,19 @@ window.APP_CONFIG = {
       </form>
     </div>
 
+    <!-- MESSAGES -->
+    <div id="tab-msg" class="tab">
+      <div id="conv-list"></div>
+      <div id="thread-box" class="hidden">
+        <div class="thread-head"><button class="btn small" id="thread-back">‹ All messages</button><b id="thread-title" dir="auto"></b></div>
+        <div id="thread"></div>
+        <form id="msg-form" class="chatbar">
+          <textarea id="msg-input" dir="auto" rows="2" placeholder="Write a message… (English or العربية)"></textarea>
+          <button class="btn primary">Send</button>
+        </form>
+      </div>
+    </div>
+
     <!-- LIBRARY -->
     <div id="tab-library" class="tab">
       <div id="upload-panel" class="card">
@@ -343,14 +429,24 @@ window.APP_CONFIG = {
           </label>
           <input id="up-new-subject" placeholder="…or type a new subject" dir="auto">
         </div>
+        <div class="row wrap" style="margin-top:8px">
+          <label class="label inline">Put into folder
+            <input id="up-folder" placeholder="optional, e.g. Biochemistry/Week 1" dir="auto" style="min-width:220px">
+          </label>
+        </div>
 
         <label id="drop" class="drop">
           <input type="file" id="file-input" multiple
             accept=".pdf,.pptx,.docx,.png,.jpg,.jpeg,.webp,.heic,.heif,.gif,.mp4,.webm,.mov,.m4v,.m4a,.mp3,.wav,.ogg,.aac">
-          <strong>Tap to choose files</strong> or drop them here
+          <strong>Tap to choose files</strong> (you can pick many at once) or drop them here
           <small>PDF · PowerPoint (.pptx) · Word (.docx) · photos & handwritten notes · video · audio (up to 50 MB each, or several GB with Big storage switched on in ⚙︎ Settings)</small>
         </label>
 
+        <div class="row wrap upload-more">
+          <label class="btn small">📁 Choose a folder (computer)<input type="file" id="folder-input" webkitdirectory directory multiple hidden></label>
+          <label class="btn small">🗜️ Upload a zipped folder (.zip), for iPad<input type="file" id="zip-input" accept=".zip,application/zip" hidden></label>
+        </div>
+        <p class="muted" style="font-size:13px;margin:4px 0 10px">On iPad: in the <b>Files</b> app, hold your folder, then tap <b>Compress</b>, then upload the .zip here. All folders and subfolders are kept.</p>
         <label class="toggle"><input type="checkbox" id="opt-ocr-all"> AI-read every PDF page. Use this for scanned books, handwritten notes, or Arabic PDFs whose text comes out scrambled. It's slower.</label>
         <label class="toggle"><input type="checkbox" id="opt-ocr-slides"> AI-read the pictures inside PowerPoint slides</label>
 
@@ -371,7 +467,8 @@ window.APP_CONFIG = {
       <div id="viewer-banner" class="card notice hidden">👁 You're viewing a shared library. You can search, open files and ask the AI, but you can't add or delete files.</div>
 
       <h3 class="section-title">Files <span id="doc-count" class="muted"></span></h3>
-      <input id="doc-filter" type="search" dir="auto" placeholder="Filter files by name…" class="doc-filter">
+      <input id="doc-filter" type="search" dir="auto" placeholder="Find a file or folder by name…" class="doc-filter">
+      <div id="crumbs" class="crumbs"></div>
       <div id="doc-list"></div>
     </div>
   </main>
@@ -443,7 +540,14 @@ if (!C.SUPABASE_URL || C.SUPABASE_URL.includes('PASTE') || !C.SUPABASE_ANON_KEY 
   return;
 }
 
-const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+// "Keep me signed in": session saved on this device (localStorage) or only until the tab closes (sessionStorage)
+const keepSignedIn = () => localStorage.getItem('mv_remember') !== '0';
+const authStore = {
+  getItem: k => (keepSignedIn() ? localStorage : sessionStorage).getItem(k),
+  setItem: (k, v) => (keepSignedIn() ? localStorage : sessionStorage).setItem(k, v),
+  removeItem: k => { localStorage.removeItem(k); sessionStorage.removeItem(k); },
+};
+const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { storage: authStore, persistSession: true, autoRefreshToken: true } });
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
 const PDF_OPTS = { cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' };
@@ -465,7 +569,7 @@ const isMedia = k => k === 'video' || k === 'audio' || k === 'youtube';
 const S = {
   user: null, isAnon: false, libs: [], lib: null, docs: [],
   subjects: new Set(), types: new Set(), lastTerms: [], lastRows: [],
-  chat: [], pinned: null, expandCache: new Map(),
+  chat: [], pinned: null, expandCache: new Map(), folder: '', folders: new Set(),
 };
 
 /* ---------------- small helpers ---------------- */
@@ -699,6 +803,11 @@ const TYPE_GROUPS = {
   notes:  { label: 'Notes & pictures',  icon: '🖼️', kinds: ['image'] },
   docs:   { label: 'Word documents',    icon: '📄', kinds: ['docx'] },
 };
+function inFolder(d, path) { const f = d.folder || ''; return f === path || f.startsWith(path + '/'); }
+function allowedDocs() {
+  if (!S.folders.size) return null;
+  return new Set(S.docs.filter(d => [...S.folders].some(p => inFolder(d, p))).map(d => d.id));
+}
 function allowedKinds() { return S.types.size ? new Set([...S.types].flatMap(g => TYPE_GROUPS[g].kinds)) : null; }
 async function searchRows(terms, limit = 400) {
   const subj = [...S.subjects];
@@ -706,8 +815,8 @@ async function searchRows(terms, limit = 400) {
     p_owner: S.lib.owner, p_terms: terms.map(likeEsc), p_subjects: subj.length ? subj : null, p_limit: limit,
   });
   if (error) throw error;
-  const kinds = allowedKinds();
-  return (data || []).filter(r => !kinds || kinds.has(r.kind));
+  const kinds = allowedKinds(), docs = allowedDocs();
+  return (data || []).filter(r => (!kinds || kinds.has(r.kind)) && (!docs || docs.has(r.doc_id)));
 }
 
 /* =====================================================================
@@ -726,6 +835,7 @@ function authMsg(t, ok = false) { const m = $('#auth-msg'); m.textContent = t; m
 $('#auth-form').onsubmit = async e => {
   e.preventDefault();
   const email = $('#auth-email').value.trim(), password = $('#auth-pass').value;
+  localStorage.setItem('mv_remember', $('#remember-me').checked ? '1' : '0');
   const btn = $('#auth-submit'); btn.disabled = true; authMsg('');
   try {
     if (authMode === 'signup') {
@@ -744,25 +854,31 @@ $('#auth-form').onsubmit = async e => {
 $('#code-form').onsubmit = async e => {
   e.preventDefault();
   const code = $('#code-input').value.trim();
+  const name = $('#guest-name').value.trim();
+  if (name.length < 2) { authMsg('Please write your name first. The library owner needs to know who you are.'); $('#guest-name').focus(); return; }
   if (!code) return;
-  authMsg('Opening…', true);
+  localStorage.setItem('mv_guestName', name);
+  localStorage.setItem('mv_remember', '1');
+  authMsg('Sending your request…', true);
   try {
     let { data: { session } } = await sb.auth.getSession();
     if (!session) {
       const { error } = await sb.auth.signInAnonymously();
       if (error) throw new Error('Guest access is turned off. The site owner must enable "Allow anonymous sign-ins" in Supabase (see guide). ' + error.message);
     }
-    const owner = await joinLibrary(code, $('#guest-name').value.trim());
-    localStorage.setItem('mv_lastLib', owner);
+    const row = await joinLibrary(code, name);
+    localStorage.setItem('mv_lastLib', row.owner);
     await enterApp();
   } catch (err) { authMsg(err.message); }
 };
 
 async function joinLibrary(code, name) {
-  const { data, error } = await sb.rpc('join_library', { p_code: code, p_name: name || null });
-  if (error) throw new Error(/not found/i.test(error.message) ? 'That library code was not found. Check it and try again.' : error.message);
-  const row = Array.isArray(data) ? data[0] : data;
-  return row.owner;
+  const { data, error } = await sb.rpc('join_library', { p_code: code, p_name: name || '' });
+  if (error) {
+    if (/NAME_REQUIRED/.test(error.message)) throw new Error('Please write your name first.');
+    throw new Error(/not found/i.test(error.message) ? 'That library code was not found. Check it and try again.' : error.message);
+  }
+  return Array.isArray(data) ? data[0] : data;
 }
 
 async function enterApp() {
@@ -772,6 +888,11 @@ async function enterApp() {
   S.isAnon = !!user.is_anonymous;
   if (!S.isAnon) await ensureOwnLibrary();
   await loadLibs();
+  if (!S.libs.length && S.isAnon) {
+    const { data: reqs } = await sb.rpc('my_requests');
+    const waiting = (reqs || []).filter(r => r.status === 'pending');
+    if (waiting.length) return showWaiting(waiting);
+  }
   if (!S.libs.length) {
     await sb.auth.signOut();
     authMsg(S.isAnon ? 'No library to show. Enter a valid library code.' : 'Your library could not be created. Run fix-permissions.sql in Supabase (SQL Editor → New query), then sign in again.');
@@ -782,7 +903,9 @@ async function enterApp() {
   const last = localStorage.getItem('mv_lastLib');
   await setLib(S.libs.find(l => l.owner === last) || S.libs[0]);
   const own = S.libs.find(l => l.mine);
-  if (own && (S.justCreated || own.name === 'My Library' || own.name.endsWith("'s Library"))) await askLibraryName(own);
+  const oldDefault = (S.user.email || '').split('@')[0] + "'s Library";
+  if (own && (S.justCreated || own.name === 'My Library' || own.name === oldDefault)) await askLibraryName(own);
+  if (own) checkRequests(true);
   if (!S.isAnon) {
     const { data: info, error } = await sb.rpc('ai_key_info');
     if (error || !info.set) { openSettings(); toast('Paste your Google AI key here to switch on the AI', 6000); }
@@ -791,7 +914,7 @@ async function enterApp() {
 function askLibraryName(own) {
   return new Promise(resolve => {
     const m = $('#name-modal'); m.classList.remove('hidden');
-    const inp = $('#name-input'); inp.value = own.name === 'My Library' || own.name.endsWith("'s Library") ? '' : own.name; inp.focus();
+    const inp = $('#name-input'); inp.value = own.name === 'My Library' || own.name === (S.user.email || '').split('@')[0] + "'s Library" ? '' : own.name; inp.focus();
     $('#name-save').onclick = async () => {
       const name = inp.value.trim();
       if (name.length < 2) return toast('Please type a name for your library');
@@ -806,7 +929,16 @@ function askLibraryName(own) {
 function renderLibTitle() {
   $('#lib-title').innerHTML = S.lib ? `<span class="lib-name" dir="auto">📚 ${esc(S.lib.name)}</span>${S.lib.mine ? '' : '<span class="badge">shared with you</span>'}` : '';
 }
-function showAuth() { $('#app').classList.add('hidden'); $('#auth-screen').classList.remove('hidden'); }
+function showWaiting(reqs) {
+  $('#app').classList.add('hidden'); $('#auth-screen').classList.remove('hidden');
+  $('#auth-main').classList.add('hidden'); $('#waiting').classList.remove('hidden');
+  $('#waiting-text').innerHTML = `Your request to open <b dir="auto">${reqs.map(r => esc(r.name)).join(', ')}</b> was sent.<br>The owner must <b>accept</b> you first. Come back later and tap <b>Check again</b>.`;
+}
+$('#waiting-check').onclick = async () => { $('#waiting-text').textContent = 'Checking…'; await enterApp(); };
+$('#waiting-other').onclick = async () => { await sb.auth.signOut(); $('#waiting').classList.add('hidden'); $('#auth-main').classList.remove('hidden'); authMsg(''); };
+function showAuth() {
+  $('#waiting').classList.add('hidden'); $('#auth-main').classList.remove('hidden');
+  if (!$('#guest-name').value) $('#guest-name').value = localStorage.getItem('mv_guestName') || ''; $('#app').classList.add('hidden'); $('#auth-screen').classList.remove('hidden'); }
 
 async function ensureOwnLibrary() {
   const { data } = await sb.from('libraries').select('owner').eq('owner', S.user.id).maybeSingle();
@@ -834,11 +966,13 @@ async function setLib(lib) {
   S.lib = lib;
   $('#lib-select').value = lib.owner;
   localStorage.setItem('mv_lastLib', lib.owner);
-  S.subjects.clear(); S.types.clear(); S.chat = []; S.pinned = null;
+  S.subjects.clear(); S.types.clear(); S.folders.clear(); S.folder = ''; S.chat = []; S.pinned = null;
+  $('#conv-list').innerHTML = ''; $('#thread-box').classList.add('hidden');
   $('#results').innerHTML = ''; $('#search-status').innerHTML = ''; $('#chat').innerHTML = ''; renderPinned();
   $('#upload-panel').classList.toggle('hidden', !lib.mine);
   $('#viewer-banner').classList.toggle('hidden', !!lib.mine);
-  renderLibTitle(); renderActiveFilters();
+  renderLibTitle(); renderActiveFilters(); thread = null;
+  setTimeout(() => refreshUnread(true), 800);
   if (!lib.mine) sb.rpc('touch_library', { p_owner: lib.owner }).then(() => {}, () => {});
   await loadDocs();
   if (!S.docs.length) {
@@ -868,11 +1002,17 @@ function renderFilters() {
   $('#type-filters').innerHTML = groups.length
     ? groups.map(([key, g]) => `<label class="check"><input type="checkbox" data-group="${key}" ${S.types.has(key) ? 'checked' : ''}><span>${g.icon} ${g.label}</span></label>`).join('')
     : '<span class="muted">No files yet</span>';
+  const paths = [...new Set(S.docs.flatMap(d => { const parts = (d.folder || '').split('/').filter(Boolean); return parts.map((_, i) => parts.slice(0, i + 1).join('/')); }))].sort((a, b) => a.localeCompare(b));
+  $('#folder-filters').innerHTML = paths.length
+    ? paths.map(x => `<label class="check" style="padding-left:${4 + 14 * (x.split('/').length - 1)}px"><input type="checkbox" data-folder="${esc(x)}" ${S.folders.has(x) ? 'checked' : ''}><span dir="auto">📁 ${esc(x.split('/').pop())}</span></label>`).join('')
+    : '<span class="muted">No folders yet</span>';
   renderActiveFilters();
 }
+$('#folder-filters').onchange = e => { const x = e.target.dataset.folder; if (x == null) return; e.target.checked ? S.folders.add(x) : S.folders.delete(x); renderActiveFilters(); };
 function renderActiveFilters() {
   const chips = [...[...S.subjects].map(x => `<span class="fchip" data-rm-subj="${esc(x)}" dir="auto">${esc(x)} ✕</span>`),
-                 ...[...S.types].map(g => `<span class="fchip" data-rm-group="${g}">${TYPE_GROUPS[g].label} ✕</span>`)];
+                 ...[...S.types].map(g => `<span class="fchip" data-rm-group="${g}">${TYPE_GROUPS[g].label} ✕</span>`),
+                 ...[...S.folders].map(x => `<span class="fchip" data-rm-folder="${esc(x)}" dir="auto">📁 ${esc(x)} ✕</span>`)];
   $('#active-filters').innerHTML = chips.length ? `<span class="muted">Filters:</span> ${chips.join('')} <button type="button" class="link" id="clear-filters">clear all</button>` : '';
   $('#refine-btn').classList.toggle('on', chips.length > 0);
   $('#refine-btn').textContent = chips.length ? `☰ Refine (${chips.length})` : '☰ Refine';
@@ -880,15 +1020,16 @@ function renderActiveFilters() {
 $('#subject-filters').onchange = e => { const x = e.target.dataset.subj; if (x == null) return; e.target.checked ? S.subjects.add(x) : S.subjects.delete(x); renderActiveFilters(); };
 $('#type-filters').onchange = e => { const g = e.target.dataset.group; if (!g) return; e.target.checked ? S.types.add(g) : S.types.delete(g); renderActiveFilters(); };
 $('#active-filters').onclick = e => {
-  const a = e.target.closest('[data-rm-subj]'), b = e.target.closest('[data-rm-group]');
+  const a = e.target.closest('[data-rm-subj]'), b = e.target.closest('[data-rm-group]'), c = e.target.closest('[data-rm-folder]');
   if (a) S.subjects.delete(a.dataset.rmSubj);
   if (b) S.types.delete(b.dataset.rmGroup);
-  if (e.target.id === 'clear-filters') { S.subjects.clear(); S.types.clear(); }
-  if (a || b || e.target.id === 'clear-filters') { renderFilters(); if ($('#search-input').value.trim()) runSearch(); }
+  if (c) S.folders.delete(c.dataset.rmFolder);
+  if (e.target.id === 'clear-filters') { S.subjects.clear(); S.types.clear(); S.folders.clear(); }
+  if (a || b || c || e.target.id === 'clear-filters') { renderFilters(); if ($('#search-input').value.trim()) runSearch(); }
 };
 $('#refine-btn').onclick = () => $('#refine').classList.toggle('hidden');
 $('#refine-apply').onclick = () => { $('#refine').classList.add('hidden'); if ($('#search-input').value.trim()) runSearch(); else $('#search-input').focus(); };
-$('#refine-reset').onclick = () => { S.subjects.clear(); S.types.clear(); renderFilters(); };
+$('#refine-reset').onclick = () => { S.subjects.clear(); S.types.clear(); S.folders.clear(); renderFilters(); };
 
 function renderSubjectSelect() {
   const all = [...new Set([...(C.DEFAULT_SUBJECTS || []), ...subjectsInLib()])];
@@ -897,35 +1038,60 @@ function renderSubjectSelect() {
   if (prev && all.includes(prev)) sel.value = prev;
 }
 
+function docRow(d, showPath) {
+  const k = KINDS[d.kind] || {};
+  const st = d.status === 'ready' ? `${d.units || 0} ${isMedia(d.kind) ? 'transcript lines' : (k.unit || 'part').toLowerCase() + ((d.units || 0) === 1 ? '' : 's')}`
+    : d.status === 'error' ? '<span class="st-error">⚠ failed, delete and upload again</span>'
+    : `<span class="st-processing">⏳ processing… ${d.units ? d.units + ' already searchable' : ''}</span>`;
+  return `<div class="doc" data-id="${d.id}">
+    <div style="font-size:24px">${k.icon || '📁'}</div>
+    <div class="grow" data-open="${d.id}">
+      <div class="t" dir="auto">${esc(d.title)}</div>
+      <div class="muted" style="font-size:13px"><span class="badge subj">${esc(d.subject)}</span>${showPath && d.folder ? `<span class="badge fold" dir="auto">📁 ${esc(d.folder)}</span>` : ''}${k.name || d.kind} · ${st}</div>
+    </div>
+    ${S.lib.mine ? `<button class="btn small" data-edit="${d.id}" title="Rename / subject / folder">✏️</button><button class="btn small danger" data-del="${d.id}" title="Delete">🗑</button>` : ''}
+  </div>`;
+}
 function renderDocs() {
   const f = norm($('#doc-filter').value);
-  const list = S.docs.filter(d => !f || norm(d.title + ' ' + d.subject).includes(f));
   $('#doc-count').textContent = `(${S.docs.length})`;
-  if (!list.length) { $('#doc-list').innerHTML = `<div class="empty">${S.docs.length ? 'No matching files.' : 'No files yet.'}</div>`; return; }
-  $('#doc-list').innerHTML = list.map(d => {
-    const k = KINDS[d.kind] || {};
-    const st = d.status === 'ready' ? `${d.units || 0} ${isMedia(d.kind) ? 'transcript lines' : (k.unit || 'part').toLowerCase() + ((d.units || 0) === 1 ? '' : 's')}`
-      : d.status === 'error' ? '<span class="st-error">⚠ failed, delete and upload again</span>'
-      : `<span class="st-processing">⏳ processing… ${d.units ? d.units + ' already searchable' : ''}</span>`;
-    return `<div class="doc" data-id="${d.id}">
-      <div style="font-size:24px">${k.icon || '📁'}</div>
-      <div class="grow" data-open="${d.id}">
-        <div class="t" dir="auto">${esc(d.title)}</div>
-        <div class="muted" style="font-size:13px"><span class="badge subj">${esc(d.subject)}</span>${k.name || d.kind} · ${st}</div>
-      </div>
-      ${S.lib.mine ? `<button class="btn small" data-edit="${d.id}" title="Rename / change subject">✏️</button><button class="btn small danger" data-del="${d.id}" title="Delete">🗑</button>` : ''}
-    </div>`;
-  }).join('');
+  if (f) {
+    $('#crumbs').innerHTML = '';
+    const list = S.docs.filter(d => norm(d.title + ' ' + d.subject + ' ' + (d.folder || '')).includes(f));
+    $('#doc-list').innerHTML = list.length ? list.map(d => docRow(d, true)).join('') : '<div class="empty">No matching files.</div>';
+    return;
+  }
+  const cur = S.folder, pre = cur ? cur + '/' : '';
+  if (cur && !S.docs.some(d => inFolder(d, cur))) { S.folder = ''; return renderDocs(); }
+  const sub = new Map();
+  S.docs.forEach(d => {
+    const fo = d.folder || '';
+    if (cur && !(fo === cur || fo.startsWith(pre))) return;
+    const rest = cur ? (fo === cur ? '' : fo.slice(pre.length)) : fo;
+    if (rest) { const top = rest.split('/')[0]; sub.set(top, (sub.get(top) || 0) + 1); }
+  });
+  const parts = cur ? cur.split('/') : [];
+  $('#crumbs').innerHTML = `<span class="crumb" data-crumb="">📚 All files</span>` +
+    parts.map((p, i) => ` <span class="muted">/</span> <span class="crumb" data-crumb="${esc(parts.slice(0, i + 1).join('/'))}" dir="auto">${esc(p)}</span>`).join('');
+  const folders = [...sub.entries()].sort((x, y) => x[0].localeCompare(y[0]));
+  const files = S.docs.filter(d => (d.folder || '') === cur);
+  $('#doc-list').innerHTML = (folders.length || files.length)
+    ? folders.map(([name, n]) => `<div class="folder-row" data-folder="${esc(pre + name)}"><div style="font-size:24px">📁</div><div class="grow" dir="auto">${esc(name)}</div><span class="muted" style="font-size:13px">${n} file${n === 1 ? '' : 's'} ›</span></div>`).join('') + files.map(d => docRow(d, false)).join('')
+    : `<div class="empty">${S.docs.length ? 'This folder is empty.' : 'No files yet.'}</div>`;
 }
+$('#crumbs').onclick = e => { const c = e.target.closest('[data-crumb]'); if (c) { S.folder = c.dataset.crumb; renderDocs(); } };
 $('#doc-filter').oninput = renderDocs;
 $('#doc-list').onclick = async e => {
+  const fo = e.target.closest('[data-folder]');
+  if (fo) { S.folder = fo.dataset.folder; $('#doc-filter').value = ''; renderDocs(); return; }
   const open = e.target.closest('[data-open]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
   if (open) { const d = S.docs.find(x => x.id === open.dataset.open); openViewer(d.id, isMedia(d.kind) ? 0 : 1); }
   if (ed) {
     const d = S.docs.find(x => x.id === ed.dataset.edit);
     const title = prompt('File title:', d.title); if (title === null) return;
     const subject = prompt('Subject:', d.subject); if (subject === null) return;
-    const { error } = await sb.from('documents').update({ title: title.trim() || d.title, subject: subject.trim() || d.subject }).eq('id', d.id);
+    const folder = prompt('Folder (empty = no folder; use / for subfolders, e.g. Biochemistry/Week 1):', d.folder || ''); if (folder === null) return;
+    const { error } = await sb.from('documents').update({ title: title.trim() || d.title, subject: subject.trim() || d.subject, folder: cleanFolder(folder) }).eq('id', d.id);
     if (error) return toast(error.message);
     await loadDocs(); toast('Saved');
   }
@@ -1005,7 +1171,7 @@ function renderResults(rows, terms, q) {
     return `<div class="result">
       <div class="result-head"><div class="result-icon">${k.icon || '📁'}</div>
         <div><div class="result-title" dir="auto">${esc(g.title)}</div>
-        <span class="badge subj">${esc(g.subject)}</span><span class="badge">${k.name || g.kind}</span><span class="badge">${g.hits.length} match${g.hits.length > 1 ? 'es' : ''}</span></div></div>
+        <span class="badge subj">${esc(g.subject)}</span>${docInfo[g.id]?.folder ? `<span class="badge fold" dir="auto">📁 ${esc(docInfo[g.id].folder)}</span>` : ''}<span class="badge">${k.name || g.kind}</span><span class="badge">${g.hits.length} match${g.hits.length > 1 ? 'es' : ''}</span></div></div>
       ${g.hits.map((h, i) => hitHtml(h, i >= 5)).join('')}
       ${g.hits.length > 5 ? `<div class="more"><button class="link" data-more>Show all ${g.hits.length} matches ▾</button></div>` : ''}
     </div>`;
@@ -1375,8 +1541,35 @@ function log(msg, cls = '') {
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => handleFiles([...e.dataTransfer.files]));
-$('#file-input').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+drop.addEventListener('drop', e => handleFiles([...e.dataTransfer.files].map(f => ({ file: f, folder: '' }))));
+$('#file-input').onchange = e => { handleFiles([...e.target.files].map(f => ({ file: f, folder: '' }))); e.target.value = ''; };
+$('#folder-input').onchange = e => {
+  const items = [...e.target.files].map(f => { const parts = (f.webkitRelativePath || f.name).split('/'); parts.pop(); return { file: f, folder: parts.join('/') }; });
+  handleFiles(items); e.target.value = '';
+};
+$('#zip-input').onchange = async e => {
+  const z = e.target.files[0]; e.target.value = ''; if (!z) return;
+  const line = log(`⏳ ${z.name}: opening the zipped folder…`);
+  try {
+    const items = await filesFromZip(z);
+    line.className = 'ok'; line.textContent = `✓ ${z.name}: found ${items.length} files in ${new Set(items.map(x => x.folder)).size} folders`;
+    handleFiles(items);
+  } catch (err) { line.className = 'err'; line.textContent = `✗ ${z.name}: could not open this zip (${err.message})`; }
+};
+function cleanFolder(f) { return String(f || '').split('/').map(x => x.trim()).filter(Boolean).join('/').slice(0, 300); }
+async function filesFromZip(zipFile) {
+  const zip = await JSZip.loadAsync(zipFile);
+  const out = [];
+  for (const [path, entry] of Object.entries(zip.files)) {
+    if (entry.dir || path.startsWith('__MACOSX/') || /(^|\/)\./.test(path)) continue;
+    const parts = path.split('/'); const name = parts.pop();
+    if (!kindOf({ name, type: guessMime(name) })) continue;
+    const blob = await entry.async('blob');
+    out.push({ file: new File([blob], name, { type: guessMime(name) }), folder: parts.join('/') });
+  }
+  if (out.length && out.every(x => !x.folder)) out.forEach(x => (x.folder = zipFile.name.replace(/\.zip$/i, '')));
+  return out;
+}
 
 function chosenSubject() {
   const s = $('#up-new-subject').value.trim() || $('#up-subject').value || 'General';
@@ -1391,15 +1584,22 @@ async function refreshDocsQuietly() {
   const { data } = await sb.from('documents').select('*').eq('owner', S.lib.owner).order('created_at', { ascending: false });
   if (data) { S.docs = data; renderDocs(); }
 }
-async function handleFiles(files) {
+async function handleFiles(items) {
   if (!S.lib?.mine) return toast('You can only upload to your own library');
   const subject = chosenSubject();
+  const prefix = cleanFolder($('#up-folder').value);
+  items = items.filter(x => !/^\./.test(x.file.name));
+  const skipped = items.filter(x => !kindOf(x.file));
+  skipped.forEach(x => log(`– ${x.file.name}: skipped (this file type is not supported)`));
+  items = items.filter(x => kindOf(x.file));
+  if (!items.length) return;
   busy = true;
-  clearInterval(liveTimer); liveTimer = setInterval(refreshDocsQuietly, 6000);
-  for (const f of files) {
-    try { await processFile(f, subject); }
-    catch (err) { log(`✗ ${f.name}: ${err.message}`, 'err'); }
-  }
+  clearInterval(liveTimer); liveTimer = setInterval(refreshDocsQuietly, 5000);
+  log(`⏳ Processing ${items.length} file${items.length === 1 ? '' : 's'} at the same time (3 at once)…`);
+  await pool(items, 3, async ({ file, folder }) => {
+    try { await processFile(file, subject, cleanFolder([prefix, folder].filter(Boolean).join('/'))); }
+    catch (err) { log(`✗ ${file.name}: ${err.message}`, 'err'); }
+  });
   busy = false; clearInterval(liveTimer);
   $('#up-new-subject').value = '';
   await loadDocs();
@@ -1461,7 +1661,7 @@ async function storageInfo() {
   return storageCache;
 }
 
-async function processFile(file, subject) {
+async function processFile(file, subject, folder = '') {
   const kind = kindOf(file);
   if (!kind) throw new Error('This file type is not supported. Use PDF, .pptx, .docx, images, video or audio. (Old .ppt/.doc: save as .pptx/.docx first.)');
   const line = log(`⏳ ${file.name}: preparing…`);
@@ -1485,7 +1685,7 @@ async function processFile(file, subject) {
     const up = await sb.storage.from('library').upload(path, file, { contentType: mime, upsert: false });
     if (up.error) throw up.error;
   }
-  const doc = await createDoc({ id, title: file.name.replace(/\.[^.]+$/, ''), subject, kind, storage_path: path, mime, backend,
+  const doc = await createDoc({ id, title: file.name.replace(/\.[^.]+$/, ''), subject, folder, kind, storage_path: path, mime, backend,
                                 has_thumbs: kind === 'pdf' || kind === 'pptx' || kind === 'image' });
   S.docs.unshift(doc); renderDocs();
   const saver = makeSaver(doc);
@@ -1777,7 +1977,7 @@ async function openSettings() {
   body.innerHTML = `
     <div class="set-sec"><div class="muted">Signed in as</div><b>${S.isAnon ? 'Guest (shared-library viewer)' : esc(S.user.email)}</b></div>
     ${S.isAnon ? '' : `<div class="set-sec" id="ai-sec"><label class="label">Google AI key</label><div class="muted" style="font-size:14px">Checking…</div></div>`}
-    ${own ? `<div class="set-sec"><label class="label">People who opened your library with your code</label><div id="viewers" class="muted" style="font-size:14px">Loading…</div></div>` : ''}
+    ${own ? `<div class="set-sec"><label class="label">People & requests (nobody can enter until you tap Accept)</label><div id="viewers" class="muted" style="font-size:14px">Loading…</div></div>` : ''}
     ${S.isAnon ? '' : `<div class="set-sec hidden" id="storage-sec"></div>`}
     ${own ? `
     <div class="set-sec">
@@ -1789,11 +1989,15 @@ async function openSettings() {
       <p style="margin:0 0 8px;font-size:14px">Give this code to anyone. They open the website, type the code and can <b>search, open files and use the AI</b>. They <b>cannot</b> add or delete anything.</p>
       <div class="row wrap"><span class="code-big" id="share-code">${esc(own.share_code)}</span>
         <button class="btn" id="copy-code">Copy code</button><button class="btn" id="copy-link">Copy link</button></div>
-      <button class="link" id="new-code" style="margin-top:10px">Make a new code (removes access from everyone who has the old one)</button>
+      <div class="row" style="margin-top:10px"><input id="custom-code" placeholder="Type your own code (4–20 letters/numbers)" autocapitalize="characters" maxlength="20"><button class="btn" id="save-code">Change code</button></div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Changing the code keeps the people you already accepted. New people must use the new code and wait for you to accept them.</p>
+      <button class="link" id="new-code" style="margin-top:10px">Make a random new code and remove everyone</button>
     </div>` : ''}
     <div class="set-sec">
       <label class="label">Open another shared library</label>
-      <div class="row"><input id="join-code" placeholder="Library code"><button class="btn" id="join-btn">Add</button></div>
+      <input id="join-name" placeholder="Your name (required)" dir="auto" style="width:100%;margin-bottom:6px">
+      <div class="row"><input id="join-code" placeholder="Library code"><button class="btn" id="join-btn">Send request</button></div>
+      <div id="my-reqs" class="muted" style="font-size:13px;margin-top:6px"></div>
       ${joined.length ? `<div style="margin-top:10px">${joined.map(l => `<div class="row" style="justify-content:space-between;padding:4px 0"><span>👥 ${esc(l.name)}</span><button class="btn small danger" data-leave="${l.owner}">Leave</button></div>`).join('')}</div>` : ''}
     </div>
     <div class="set-sec"><button class="btn danger" id="signout">Sign out</button></div>`;
@@ -1811,6 +2015,12 @@ async function openSettings() {
     const link = () => location.origin + location.pathname + '?code=' + $('#share-code').textContent;
     $('#copy-code').onclick = () => navigator.clipboard.writeText($('#share-code').textContent).then(() => toast('Code copied'));
     $('#copy-link').onclick = () => navigator.clipboard.writeText(link()).then(() => toast('Link copied'));
+    $('#save-code').onclick = async () => {
+      const c = $('#custom-code').value.trim(); if (!c) return toast('Type the new code first');
+      const { data, error } = await sb.rpc('set_share_code', { p_code: c });
+      if (error) return toast(/CODE_FORMAT/.test(error.message) ? 'Use 4–20 English letters or numbers, no spaces or symbols.' : /CODE_TAKEN/.test(error.message) ? 'That code is already used by another library. Try another.' : error.message, 6000);
+      $('#share-code').textContent = data; $('#custom-code').value = ''; await loadLibs(); $('#lib-select').value = S.lib.owner; toast('Code changed to ' + data);
+    };
     $('#new-code').onclick = async () => {
       if (!confirm('Make a new code? Everyone using the old code loses access.')) return;
       const { data, error } = await sb.rpc('regenerate_share_code');
@@ -1818,11 +2028,20 @@ async function openSettings() {
       $('#share-code').textContent = data; await loadLibs(); $('#lib-select').value = S.lib.owner; toast('New code created');
     };
   }
+  $('#join-name').value = localStorage.getItem('mv_guestName') || '';
+  sb.rpc('my_requests').then(({ data }) => {
+    const w = (data || []).filter(r => r.status === 'pending');
+    $('#my-reqs').innerHTML = w.length ? '⏳ Waiting for approval: ' + w.map(r => `<b dir="auto">${esc(r.name)}</b>`).join(', ') : '';
+  });
   $('#join-btn').onclick = async () => {
+    const name = $('#join-name').value.trim();
+    if (name.length < 2) return toast('Please write your name first');
+    localStorage.setItem('mv_guestName', name);
     try {
-      const owner = await joinLibrary($('#join-code').value.trim());
+      const row = await joinLibrary($('#join-code').value.trim(), name);
+      if (row.status !== 'approved') { toast(`Request sent to "${row.name}". You can open it after the owner accepts you.`, 7000); return openSettings(); }
       await loadLibs(); $('#settings').classList.add('hidden');
-      await setLib(S.libs.find(l => l.owner === owner) || S.libs[0]); toast('Library added');
+      await setLib(S.libs.find(l => l.owner === row.owner) || S.libs[0]); toast('Library added');
     } catch (err) { toast(err.message, 5000); }
   };
   $$('[data-leave]').forEach(b => b.onclick = async () => {
@@ -1837,20 +2056,31 @@ async function openSettings() {
   };
 }
 
+async function checkRequests(notify) {
+  const { data } = await sb.rpc('list_viewers');
+  const n = (data || []).filter(v => v.status === 'pending').length;
+  $('#settings-btn').dataset.badge = n || '';
+  $('#settings-btn').classList.toggle('has-badge', n > 0);
+  if (notify && n) toast(`🔔 ${n} ${n === 1 ? 'person is' : 'people are'} waiting for you to accept them (tap ⚙︎)`, 7000);
+}
+setInterval(() => { if (S.lib && S.libs.some(l => l.mine) && !$('#app').classList.contains('hidden')) checkRequests(false); }, 60000);
 async function renderViewers() {
   const box = $('#viewers'); if (!box) return;
   const { data, error } = await sb.rpc('list_viewers');
   if (error) { box.textContent = 'Run update-v3.sql in Supabase to see this list.'; return; }
-  if (!data.length) { box.textContent = 'Nobody has used your code yet.'; return; }
+  if (!data.length) { box.textContent = 'Nobody has used your code yet.'; checkRequests(false); return; }
   const when = d => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   box.innerHTML = data.map(v => `<div class="viewer">
       <div class="grow"><b dir="auto">${esc(v.display_name || v.email || 'Guest without a name')}</b>
-        ${v.is_guest ? '<span class="badge">guest</span>' : '<span class="badge subj">account</span>'}
+        ${v.status === 'pending' ? '<span class="badge wait">⏳ waiting for you</span>' : ''}${v.is_guest ? '<span class="badge">guest</span>' : '<span class="badge subj">account</span>'}
         ${v.email && v.display_name ? `<div class="muted">${esc(v.email)}</div>` : ''}
         <div class="muted">Last visit: ${when(v.last_seen)} · first: ${when(v.joined)}</div></div>
-      <button class="btn small danger" data-rmv="${v.viewer}">Remove</button></div>`).join('');
+      ${v.status === 'pending'
+        ? `<button class="btn small primary" data-ok="${v.viewer}">Accept</button><button class="btn small danger" data-rmv="${v.viewer}" data-decline="1">Decline</button>`
+        : `<button class="btn small danger" data-rmv="${v.viewer}">Remove</button>`}</div>`).join('');
+  $$('[data-ok]', box).forEach(b => b.onclick = async () => { await sb.rpc('approve_viewer', { p_viewer: b.dataset.ok }); toast('Accepted ✓'); renderViewers(); });
   $$('[data-rmv]', box).forEach(b => b.onclick = async () => {
-    if (!confirm('Remove this person? They lose access until you give them the code again.')) return;
+    if (!b.dataset.decline && !confirm('Remove this person? They lose access until they send a new request and you accept it.')) return;
     await sb.rpc('remove_viewer', { p_viewer: b.dataset.rmv }); renderViewers();
   });
 }
@@ -1899,14 +2129,85 @@ async function renderAiKeySection() {
 }
 
 /* =====================================================================
+   MESSAGES: people in a library <-> the library owner
+   ===================================================================== */
+let thread = null;
+const whenShort = d => new Date(d).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+async function renderMessages() {
+  if (!S.lib) return;
+  if (S.lib.mine) return renderConvList();
+  return openThread(S.lib.owner, S.user.id, `Messages with the owner of “${S.lib.name}”`);
+}
+async function renderConvList() {
+  thread = null;
+  $('#thread-box').classList.add('hidden');
+  const box = $('#conv-list'); box.classList.remove('hidden');
+  const { data, error } = await sb.rpc('list_conversations');
+  if (error) { box.innerHTML = '<div class="empty">Messages are not switched on yet: run update-v5.sql in Supabase.</div>'; return; }
+  box.innerHTML = data.length
+    ? '<h3 class="section-title">Messages from people in your library</h3>' + data.map(c => {
+        const name = c.display_name || c.email || 'Guest';
+        return `<div class="conv" data-v="${c.viewer}" data-n="${esc(name)}"><div style="font-size:26px">👤</div>
+          <div class="grow"><b dir="auto">${esc(name)}</b><div class="last" dir="auto">${esc(c.last_body || '')}</div></div>
+          <span class="muted" style="font-size:12px">${whenShort(c.last_at)}</span>${c.unread ? `<span class="unread">${c.unread}</span>` : ''}</div>`;
+      }).join('')
+    : '<div class="empty">💬 No messages yet.<br>People you accept into your library can write to you here, and you can reply.</div>';
+}
+$('#conv-list').onclick = e => { const c = e.target.closest('.conv'); if (c) openThread(S.user.id, c.dataset.v, c.dataset.n); };
+$('#thread-back').onclick = () => { renderConvList(); refreshUnread(); };
+async function openThread(owner, viewer, title) {
+  thread = { owner, viewer };
+  $('#conv-list').classList.add('hidden'); $('#thread-box').classList.remove('hidden');
+  $('#thread-back').classList.toggle('hidden', owner !== S.user.id);
+  $('#thread-title').textContent = title;
+  await loadThread(); refreshUnread();
+}
+async function loadThread() {
+  if (!thread) return;
+  const { data, error } = await sb.rpc('get_thread', { p_owner: thread.owner, p_viewer: thread.viewer });
+  const box = $('#thread');
+  if (error) { box.innerHTML = `<div class="empty">${/not accepted|update-v5|function/i.test(error.message) ? 'Messages are not available yet.' : esc(error.message)}</div>`; return; }
+  const iAmOwner = S.user.id === thread.owner;
+  box.innerHTML = data.length
+    ? data.map(m => `<div class="bub ${m.from_owner === iAmOwner ? 'me' : ''}" dir="auto">${esc(m.body)}<div class="t">${whenShort(m.created_at)}</div></div>`).join('')
+    : `<div class="empty">No messages yet. ${iAmOwner ? '' : 'Write your first message to the library owner below.'}</div>`;
+  box.lastElementChild?.scrollIntoView({ block: 'end' });
+}
+$('#msg-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#msg-form').requestSubmit(); } });
+$('#msg-form').onsubmit = async e => {
+  e.preventDefault();
+  const body = $('#msg-input').value.trim(); if (!body || !thread) return;
+  const iAmOwner = S.user.id === thread.owner;
+  const { error } = iAmOwner
+    ? await sb.rpc('reply_message', { p_viewer: thread.viewer, p_body: body })
+    : await sb.rpc('send_message', { p_owner: thread.owner, p_body: body });
+  if (error) return toast(error.message, 6000);
+  $('#msg-input').value = ''; loadThread();
+};
+async function refreshUnread(notify) {
+  if (!S.user || !S.lib) return;
+  const { data, error } = await sb.rpc('unread_counts'); if (error) return;
+  const n = S.lib.mine ? data.as_owner : data.as_viewer;
+  const btn = $('#msg-tab-btn'); btn.dataset.badge = n || ''; btn.classList.toggle('has-badge', n > 0);
+  if (notify && n) toast(`💬 You have ${n} new message${n === 1 ? '' : 's'}`, 6000);
+}
+setInterval(() => {
+  if (!S.lib || $('#app').classList.contains('hidden')) return;
+  refreshUnread();
+  if (thread && $('#tab-msg').classList.contains('active')) loadThread();
+}, 30000);
+
+/* =====================================================================
    TABS + START
    ===================================================================== */
 function switchTab(name) {
   $$('.main-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+  if (name === 'msg') renderMessages();
 }
 $$('.main-tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
+$('#remember-me').checked = keepSignedIn();
 (async function start() {
   const params = new URLSearchParams(location.search);
   const code = params.get('code');
@@ -1914,12 +2215,10 @@ $$('.main-tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab))
   if (code) {
     history.replaceState(null, '', location.pathname);
     $('#code-input').value = code;
-    if (session) {
-      try { const owner = await joinLibrary(code); localStorage.setItem('mv_lastLib', owner); } catch (e) { toast(e.message, 5000); }
-      return enterApp();
-    }
     showAuth();
-    return $('#code-form').requestSubmit();
+    if (session && !(await sb.auth.getUser()).data.user?.is_anonymous) { await enterApp(); $('#settings-btn').click(); setTimeout(() => { const j = $('#join-code'); if (j) j.value = code; }, 400); return; }
+    authMsg('Write your name, then tap Open to send your request.', true);
+    return $('#guest-name').focus();
   }
   if (session) enterApp(); else showAuth();
 })();
