@@ -548,9 +548,18 @@ function trimAround(text, re, max = 1800) {
 const STOP = new Set(('what is are was were the a an of in on at for to and or how why does do did with about define definition explain ' +
   'tell me give list describe which who when where can could should please وما ما هو هي في من على عن الى إلى ماذا كيف لماذا هل و او أو ' +
   'اشرح عرف تعريف ماهو ماهي').split(' ').map(norm));
+function variants(w) {
+  const v = [w];
+  if (/^[a-z]+$/.test(w) && w.length > 3) {
+    if (w.endsWith('ies')) v.push(w.slice(0, -3) + 'y');
+    else if (/(ses|xes|zes|ches|shes)$/.test(w)) v.push(w.slice(0, -2));
+    else if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('is') && !w.endsWith('us')) v.push(w.slice(0, -1));
+  }
+  return v;
+}
 function plainTerms(q) {
   const words = norm(q).split(/[\s,.;:!?؟،()[\]"'/\\]+/).filter(w => w.length > 1 && !STOP.has(w));
-  const set = new Set(words);
+  const set = new Set(words.flatMap(variants));
   if (words.length > 1 && words.length <= 4) set.add(words.join(' '));
   return [...set].slice(0, 14);
 }
@@ -610,6 +619,12 @@ async function aiLocal(action, b) {
   switch (action) {
     case 'ocr':
       return { text: await gemini([{ inlineData: { mimeType: b.mime || 'image/jpeg', data: b.image } }, { text: OCR_PROMPT }]) };
+    case 'ocr_pdf': {
+      const t = await gemini([{ inlineData: { mimeType: 'application/pdf', data: b.data } }, { text:
+`This PDF has ${b.count} page(s). For EACH page: transcribe ALL its text exactly (typed or HANDWRITTEN, Arabic and/or English, in the original language, do not translate; keep lists and labels; write [unclear] for unreadable words). If a page has a diagram, chart, table or picture, add a line "Figure:" with a short English description.
+Return JSON {"pages":[{"n": <page number in THIS pdf, starting at 1>, "text": "<text>"}]}` }], { json: true });
+      return { pages: pj(t).pages || [] };
+    }
     case 'expand': {
       const t = await gemini([{ text: `Medical search query: "${String(b.query || '').slice(0, 300)}"
 Return JSON {"terms":[...]} with 4-12 short keywords or phrases a textbook page or lecture slide about this topic would contain:
@@ -668,11 +683,11 @@ async function expandTerms(q) {
   if (S.expandCache.has(key)) return S.expandCache.get(key);
   let terms = base;
   try {
-    const r = await ai('expand', { query: q }, null, 1);
+    const r = await Promise.race([ai('expand', { query: q }, null, 1), sleep(5000).then(() => { throw new Error('slow'); })]);
     const extra = (r.terms || []).map(norm).filter(t => t.length > 1 && !STOP.has(t));
     terms = [...new Set([...base, ...extra])].slice(0, 18);
+    S.expandCache.set(key, terms);
   } catch (e) { console.warn('expand failed', e); }
-  S.expandCache.set(key, terms);
   return terms;
 }
 
@@ -891,7 +906,7 @@ function renderDocs() {
     const k = KINDS[d.kind] || {};
     const st = d.status === 'ready' ? `${d.units || 0} ${isMedia(d.kind) ? 'transcript lines' : (k.unit || 'part').toLowerCase() + ((d.units || 0) === 1 ? '' : 's')}`
       : d.status === 'error' ? '<span class="st-error">⚠ failed, delete and upload again</span>'
-      : '<span class="st-processing">⏳ processing…</span>';
+      : `<span class="st-processing">⏳ processing… ${d.units ? d.units + ' already searchable' : ''}</span>`;
     return `<div class="doc" data-id="${d.id}">
       <div style="font-size:24px">${k.icon || '📁'}</div>
       <div class="grow" data-open="${d.id}">
@@ -1368,18 +1383,24 @@ function chosenSubject() {
   localStorage.setItem('mv_lastSubject', s);
   return s;
 }
-let busy = false;
-window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+let busy = false, bgJobs = 0;
+window.addEventListener('beforeunload', e => { if (busy || bgJobs) { e.preventDefault(); e.returnValue = ''; } });
 
+let liveTimer = null;
+async function refreshDocsQuietly() {
+  const { data } = await sb.from('documents').select('*').eq('owner', S.lib.owner).order('created_at', { ascending: false });
+  if (data) { S.docs = data; renderDocs(); }
+}
 async function handleFiles(files) {
   if (!S.lib?.mine) return toast('You can only upload to your own library');
   const subject = chosenSubject();
   busy = true;
+  clearInterval(liveTimer); liveTimer = setInterval(refreshDocsQuietly, 6000);
   for (const f of files) {
     try { await processFile(f, subject); }
     catch (err) { log(`✗ ${f.name}: ${err.message}`, 'err'); }
   }
-  busy = false;
+  busy = false; clearInterval(liveTimer);
   $('#up-new-subject').value = '';
   await loadDocs();
 }
@@ -1408,7 +1429,7 @@ function makeSaver(doc) {
     return saving;
   };
   return {
-    add(chunks) { buf.push(...chunks); return buf.length >= 15 ? flush() : saving; },
+    add(chunks) { buf.push(...chunks); return buf.length >= 5 ? flush() : saving; },
     flush,
     async done() { await flush(); await saving; await sb.from('documents').update({ status: 'ready', units: n }).eq('id', doc.id); return n; },
   };
@@ -1470,7 +1491,8 @@ async function processFile(file, subject) {
   const saver = makeSaver(doc);
   let note = '';
   try {
-    if (kind === 'pdf') await extractPdf(file, set, doc, saver);
+    let later = null;
+    if (kind === 'pdf') later = await extractPdf(file, set, doc, saver);
     else if (kind === 'pptx') await extractPptx(file, set, doc, saver);
     else if (kind === 'docx') await saver.add(await extractDocx(file));
     else if (kind === 'image') await extractImage(file, set, doc, saver);
@@ -1479,6 +1501,7 @@ async function processFile(file, subject) {
       catch (e) { note = e.message; }
     }
     const n = await saver.done();
+    if (later) { bgJobs++; later().finally(() => { bgJobs--; }); }
     line.className = note ? 'err' : 'ok';
     line.textContent = note ? `✓ ${file.name}: saved and playable, but no transcript: ${note}`
       : `✓ ${file.name}: ready (${n} searchable ${isMedia(kind) ? 'lines' : (KINDS[kind].unit.toLowerCase() + 's')})`;
@@ -1489,30 +1512,73 @@ async function processFile(file, subject) {
   }
 }
 
-/* --- PDF: real page numbers, page pictures, AI reads scanned / handwritten pages. 3 pages at a time. --- */
+/* --- PDF: (1) real text + page pictures for every page, searchable at once; (2) AI reads scanned pages, 8 per request --- */
+function loadScript(src) {
+  return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+}
 async function extractPdf(file, set, doc, saver) {
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), ...PDF_OPTS }).promise;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data: bytes.slice(), ...PDF_OPTS }).promise;
   const forceAll = $('#opt-ocr-all').checked;
-  const N = pdf.numPages; let done = 0, aiPages = 0;
-  const pages = Array.from({ length: N }, (_, i) => i + 1);
-  await pool(pages, 3, async p => {
+  const N = pdf.numPages; let done = 0;
+  const needAI = [], texts = {};
+  // Step 1: real text of every page, 8 pages at a time (a normal book takes seconds)
+  await pool(Array.from({ length: N }, (_, i) => i + 1), 8, async p => {
     const page = await pdf.getPage(p);
     const tc = await page.getTextContent();
-    let text = tc.items.map(i => (i.str || '') + (i.hasEOL ? '\n' : ' ')).join('').normalize('NFKC').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
-    try { await putThumb(doc, p, await renderPageBlob(page, 320)); } catch (e) { console.warn('thumb', p, e); }
-    if (forceAll || text.replace(/\s/g, '').length < 20) {
-      aiPages++;
-      try {
-        const img = await renderPageJpeg(page);
-        const r = await ai('ocr', { image: img, mime: 'image/jpeg' }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
-        text = forceAll ? (r.text || text) : (text + '\n' + (r.text || '')).trim();
-      } catch (e) { console.warn('OCR failed page', p, e); }
-    }
-    if (text) await saver.add([{ loc: p, label: `Page ${p}`, content: text }]);
-    done++;
-    set(`processing page ${done}/${N}${aiPages ? ` (AI reading ${aiPages} scanned pages)` : ''}… already searchable`);
+    const text = tc.items.map(i => (i.str || '') + (i.hasEOL ? '\n' : ' ')).join('').normalize('NFKC').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+    texts[p] = text;
+    if (forceAll || text.replace(/\s/g, '').length < 20) needAI.push(p);
+    else await saver.add([{ loc: p, label: `Page ${p}`, content: text }]);
     page.cleanup();
+    if (++done % 10 === 0 || done === N) set(`reading text ${done}/${N} pages…`);
   });
+  await saver.flush();
+  // Step 2: AI reads scanned pages, 15 pages per request, 3 requests at the same time
+  if (needAI.length) {
+    needAI.sort((x, y) => x - y);
+    let PDFLib = window.PDFLib;
+    if (!PDFLib) { try { await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'); PDFLib = window.PDFLib; } catch { /* fall back */ } }
+    const src = PDFLib ? await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).catch(() => null) : null;
+    const BATCH = 15, groups = [];
+    for (let i = 0; i < needAI.length; i += BATCH) groups.push(needAI.slice(i, i + BATCH));
+    let read = 0;
+    set(`AI is reading ${needAI.length} scanned pages… (text pages already searchable)`);
+    await pool(groups, 3, async group => {
+      let got = null;
+      if (src) {
+        try {
+          const out = await PDFLib.PDFDocument.create();
+          (await out.copyPages(src, group.map(p => p - 1))).forEach(pg => out.addPage(pg));
+          const data = await blobToBase64(new Blob([await out.save()], { type: 'application/pdf' }));
+          const r = await ai('ocr_pdf', { data, count: group.length }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s… (${read}/${needAI.length} scanned pages read)`));
+          got = {};
+          (r.pages || []).forEach(x => { const k = group[(Number(x.n) || 0) - 1]; if (k && x.text) got[k] = String(x.text); });
+        } catch (e) { console.warn('batch OCR failed, reading pages one by one', e); got = null; }
+      }
+      for (const p of group) {
+        let text = got && got[p];
+        if (!text) {
+          try {
+            const page = await pdf.getPage(p);
+            const r = await ai('ocr', { image: await renderPageJpeg(page), mime: 'image/jpeg' }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+            text = r.text;
+          } catch (e) { console.warn('OCR failed page', p, e); }
+        }
+        text = forceAll ? (text || texts[p]) : [texts[p], text].filter(Boolean).join('\n');
+        if (text) await saver.add([{ loc: p, label: `Page ${p}`, content: text }]);
+      }
+      await saver.flush();
+      read += group.length;
+      set(`AI read ${read}/${needAI.length} scanned pages… (all read pages already searchable)`);
+    });
+  }
+  // Step 3: small page pictures for the search results, added in the background after the file is ready
+  return async () => {
+    await pool(Array.from({ length: N }, (_, i) => i + 1), 4, async p => {
+      try { const page = await pdf.getPage(p); await putThumb(doc, p, await renderPageBlob(page, 320)); page.cleanup(); } catch (e) { console.warn('thumb', p, e); }
+    });
+  };
 }
 async function renderPageBlob(page, w) {
   const base = page.getViewport({ scale: 1 });
