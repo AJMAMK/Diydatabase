@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DIY Database</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f8b8d%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E">
+  <style>
+:root{
+  --navy:#0f2b46; --navy2:#173d61; --teal:#0f8b8d; --teal-l:#e3f4f4;
+  --bg:#f4f6f9; --card:#fff; --line:#dde3ea; --text:#1c2733; --muted:#6a7787;
+  --mark:#ffe58a; --danger:#c0392b; --ok:#1e8e5a; --r:12px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Tahoma, "Noto Naskh Arabic", "Geeza Pro", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+.hidden{display:none !important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:#f0f3f6}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.icon-btn{border:none;background:transparent;font-size:20px;cursor:pointer;padding:6px 10px;border-radius:8px;color:inherit}
+.icon-btn:hover{background:rgba(0,0,0,.07)}
+.link{border:none;background:none;color:var(--teal);cursor:pointer;padding:0 4px;font-size:13px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.row>input{flex:1}
+.label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.label.inline{display:flex;gap:8px;align-items:center;margin:0}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+
+/* auth */
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,var(--navy),var(--navy2) 60%,var(--teal))}
+.auth-card{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.auth-card form{display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:.2px}
+.brand.big{font-size:28px;color:var(--navy);justify-content:center}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--teal);color:#fff;font-size:21px;font-weight:800;font-family:Georgia,"Times New Roman",serif;line-height:1}
+.tagline{text-align:center;color:var(--muted);margin:6px 0 18px}
+.seg{display:flex;background:#eef1f5;border-radius:10px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:none;background:none;padding:8px;border-radius:8px;cursor:pointer}
+.seg button.active{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:18px 0;font-size:14px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{min-height:1.2em;font-size:14px;color:var(--danger);margin:12px 0 0}
+.msg.ok{color:var(--ok)}
+
+/* app shell */
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+.topbar .brand{flex:0 0 auto}
+.topbar select{flex:1;max-width:340px;margin-left:auto;background:var(--navy2);color:#fff;border-color:#2f5679}
+.main-tabs{position:sticky;top:56px;z-index:4;display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.main-tabs button{flex:1;border:none;background:none;padding:12px 6px;cursor:pointer;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.main-tabs button.active{color:var(--navy);border-bottom-color:var(--teal)}
+main{max-width:980px;margin:0 auto;padding:16px 14px 80px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px}
+.notice{background:var(--teal-l);border-color:#bfe3e3}
+.section-title{margin:18px 0 8px}
+
+/* search */
+.searchbar{display:flex;gap:8px}
+.searchbar input{flex:1;font-size:18px;padding:12px 14px}
+.toggle{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin:10px 0;cursor:pointer}
+.toggle input{margin-top:3px}
+.filters{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:8px 0 14px}
+.filters summary{cursor:pointer;font-weight:600}
+.filter-group{margin-top:10px}
+.filter-title{font-size:13px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none}
+.chip input{margin:0}
+.chip.on{background:var(--teal-l);border-color:var(--teal);color:#0b5f60}
+.status{font-size:14px;color:var(--muted);margin:8px 2px}
+.terms .chip{cursor:default;padding:2px 9px;font-size:13px}
+.result{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.result-head{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc}
+.result-icon{font-size:24px;line-height:1}
+.result-title{font-weight:700;color:var(--navy)}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#eef1f5;color:var(--muted);margin-right:4px}
+.badge.subj{background:var(--teal-l);color:#0b5f60}
+.hit{display:flex;gap:10px;padding:10px 14px;border-top:1px solid #f0f2f5;cursor:pointer}
+.hit:first-of-type{border-top:none}
+.hit:hover{background:#f5fafa}
+.hit-loc{flex:0 0 auto;min-width:74px;font-weight:700;color:var(--teal);font-size:14px}
+.hit-text{font-size:14px;color:#3a4654;overflow-wrap:anywhere}
+.more{padding:8px 14px;border-top:1px solid #f0f2f5}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+/* chat */
+.ai-note{background:var(--teal-l);border:1px solid #bfe3e3;border-radius:var(--r);padding:10px 14px;font-size:14px;margin-bottom:12px}
+#chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg-b{max-width:92%;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+.msg-b.user{align-self:flex-end;background:var(--navy);color:#fff;border-color:var(--navy);white-space:pre-wrap}
+.msg-b.bot p{margin:.4em 0}.msg-b.bot ul,.msg-b.bot ol{margin:.4em 0;padding-inline-start:1.3em}
+.msg-b.bot h4{margin:.6em 0 .2em}
+.cite{display:inline-block;min-width:20px;text-align:center;font-size:12px;font-weight:700;background:var(--teal);color:#fff;border-radius:6px;padding:0 5px;margin:0 1px;cursor:pointer;text-decoration:none;vertical-align:1px}
+.sources{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px}
+.sources div{padding:3px 0;cursor:pointer}.sources div:hover{color:var(--teal)}
+.thinking{color:var(--muted);font-style:italic}
+.chatbar{position:sticky;bottom:0;display:flex;gap:8px;background:var(--bg);padding:8px 0}
+.chatbar textarea{flex:1;resize:vertical}
+.pinned{font-size:13px;background:#fff8e1;border:1px solid #f1d98a;border-radius:10px;padding:6px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+
+/* library */
+.drop{display:block;border:2px dashed #b8c4d1;border-radius:var(--r);padding:22px;text-align:center;cursor:pointer;margin:12px 0;background:#fbfcfd}
+.drop.over{border-color:var(--teal);background:var(--teal-l)}
+.drop input{display:none}
+.drop small{display:block;color:var(--muted);margin-top:4px}
+.yt{margin-top:8px}.yt summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+.log{font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto;margin-top:10px}
+.log div{padding:2px 0;border-bottom:1px solid #f2f2f2;overflow-wrap:anywhere}
+.log .err{color:var(--danger)}.log .ok{color:var(--ok)}
+.doc-filter{width:100%;margin-bottom:8px}
+.doc{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.doc .grow{flex:1;min-width:0;cursor:pointer}
+.doc .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-processing{color:#b7791f}.st-error{color:var(--danger)}
+
+/* viewer */
+.overlay{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+.viewer-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--navy);color:#fff}
+.v-title{flex:1;min-width:0}
+#v-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer-head .muted{color:#b9c8d8;font-size:13px}
+.v-nav{display:flex;align-items:center;gap:6px}
+.v-nav input{width:64px;padding:5px 6px;text-align:center}
+.v-nav .btn{background:var(--navy2);color:#fff;border-color:#2f5679}
+.viewer-body{flex:1;display:flex;min-height:0}
+.v-main{flex:1.6;overflow:auto;background:#525659;display:flex;flex-direction:column;align-items:center;padding:10px;gap:10px}
+.v-main canvas{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4);max-width:100%}
+.v-main video,.v-main audio,.v-main iframe{width:100%;max-width:960px;background:#000;border:0}
+.v-main iframe{aspect-ratio:16/9;height:auto}
+.v-main img.full{max-width:100%;height:auto;background:#fff}
+.slide{background:#fff;width:100%;max-width:900px;border-radius:6px;padding:22px 26px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.slide h2{margin:0 0 10px;color:var(--navy)}
+.slide p{margin:.35em 0}
+.slide .imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.slide .imgs img{max-width:100%;max-height:340px;border:1px solid var(--line);border-radius:4px}
+.slide .notes{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:14px}
+.page-text{background:#fff;width:100%;max-width:900px;border-radius:6px;padding:22px;white-space:pre-wrap}
+.v-side{flex:1;max-width:440px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.v-side-actions{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+.v-text,.v-trans{padding:12px 14px;overflow:auto;font-size:15px;white-space:pre-wrap}
+.v-text{flex:1}
+.v-trans{background:#fffbea;border-bottom:1px solid #f1d98a;max-height:45%}
+.tline{display:flex;gap:10px;padding:6px 4px;border-radius:6px;cursor:pointer;white-space:normal}
+.tline:hover{background:#f2f7f7}
+.tline.active{background:var(--teal-l)}
+.tline b{color:var(--teal);flex:0 0 auto;font-size:13px;padding-top:2px}
+
+/* modal */
+.modal{background:rgba(10,20,30,.55);align-items:center;justify-content:center;padding:16px}
+.modal-card{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0}
+.set-sec{border-top:1px solid var(--line);padding:14px 0}
+.set-sec:first-child{border-top:none}
+.code-big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;letter-spacing:4px;font-weight:700;color:var(--navy);background:var(--teal-l);border-radius:10px;padding:8px 14px;display:inline-block}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1}
+
+@media (max-width:760px){
+  .topbar .app-name{display:none}
+  .viewer-body{flex-direction:column}
+  .v-main{flex:none;height:58vh}
+  .v-side{max-width:none;border-left:none;border-top:1px solid var(--line);flex:1}
+  .v-nav input{width:48px}
+  .hit-loc{min-width:62px}
+  .searchbar input{font-size:16px}
+}
+
+/* v3: search hero, refine panel, thumbnails, people list */
+.search-hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.lib-title{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.lib-name{font-weight:700;font-size:18px;color:var(--navy)}
+.search-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.refine-btn.on{background:var(--teal-l);border-color:var(--teal);color:#0b5f60;font-weight:600}
+.active-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fchip{background:var(--teal-l);border:1px solid #bfe3e3;color:#0b5f60;border-radius:999px;padding:3px 10px;cursor:pointer;font-size:13px}
+.refine{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.refine-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.refine-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.checklist{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
+.check{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:6px;cursor:pointer;font-size:15px}
+.check:hover{background:#f4f8f8}
+.check input{margin-top:4px}
+.check .cnt{margin-left:auto;color:var(--muted);font-size:13px}
+.refine-foot{display:flex;justify-content:flex-end;margin-top:10px}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--text)}
+.also{font-size:13px;margin-top:4px}
+.hit{align-items:flex-start}
+.hit .thumb{width:96px;height:auto;max-height:130px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:4px;background:#fff;flex:0 0 auto}
+.hit-body{flex:1;min-width:0}
+.hit-body .hit-loc{margin-bottom:2px}
+.viewer{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f2f5;color:var(--text)}
+.viewer .grow{flex:1;min-width:0}
+@media (max-width:760px){ .refine-cols{grid-template-columns:1fr} .hit .thumb{width:72px} }
+
+input[type=checkbox]{width:18px;height:18px;padding:0;margin:3px 0 0;flex:0 0 auto;accent-color:var(--teal);border-radius:4px}
+
+</style>
+  <script>
+// =====================================================================
+//  STEP 3 OF THE SETUP GUIDE: paste your two Supabase values here.
+//  (Supabase → Project Settings → API / "Data API")
+//  These two values are SAFE to be public. Your files are protected
+//  by the database rules you installed with supabase-setup.sql.
+// =====================================================================
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://sozulcvqyxmqhlxcjyhx.supabase.co",       // looks like https://abcdxyz.supabase.co
+  SUPABASE_ANON_KEY: "sb_publishable_bUN_Ojxzj2SOhcbgkC9G1A_S-h-lauA", // the "anon public" or "publishable" key
+
+  // Optional: change the website name
+  APP_NAME: "DIY Database",
+
+  // Subjects offered when you upload (you can always type new ones)
+  DEFAULT_SUBJECTS: [
+    "Anatomy", "Physiology", "Biochemistry", "Histology", "Pathology",
+    "Pharmacology", "Microbiology", "Immunology", "Internal Medicine",
+    "Surgery", "Pediatrics", "Obstetrics & Gynecology", "Psychiatry",
+    "Community Medicine", "General"
+  ]
+};
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+<!-- Shown only if config.js was not filled in -->
+<section id="setup-warning" class="center-screen hidden">
+  <div class="auth-card">
+    <h2>Almost there</h2>
+    <p>Open <b>config.js</b> and paste your Supabase Project URL and anon key, then upload the website again. See <b>SETUP-GUIDE.md</b>, step 3.</p>
+  </div>
+</section>
+
+<!-- ============ SIGN IN ============ -->
+<section id="auth-screen" class="center-screen hidden">
+  <div class="auth-card">
+    <div class="brand big"><span class="logo">D</span><span class="app-name">DIY Database</span></div>
+    <p class="tagline">Your personal medical library. Search every page, slide and minute of video you own.</p>
+
+    <div class="seg">
+      <button type="button" data-auth-tab="signin" class="active">Sign in</button>
+      <button type="button" data-auth-tab="signup">Create account</button>
+    </div>
+    <form id="auth-form">
+      <input type="email" id="auth-email" required placeholder="Email" autocomplete="email">
+      <input type="password" id="auth-pass" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password">
+      <button type="submit" class="btn primary wide" id="auth-submit">Sign in</button>
+    </form>
+
+    <div class="divider"><span>or</span></div>
+
+    <form id="code-form">
+      <label class="label">Open someone's shared library (no account needed)</label>
+      <input id="guest-name" placeholder="Your name (the library owner will see it)" style="width:100%;margin-bottom:8px" dir="auto">
+      <div class="row">
+        <input id="code-input" placeholder="Library code, e.g. 7F3K9QX2" required autocapitalize="characters">
+        <button class="btn">Open</button>
+      </div>
+    </form>
+    <p id="auth-msg" class="msg"></p>
+  </div>
+</section>
+
+<!-- ============ MAIN APP ============ -->
+<section id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand"><span class="logo">D</span><span class="app-name">DIY Database</span></div>
+    <select id="lib-select" title="Choose library"></select>
+    <button id="settings-btn" class="icon-btn" title="Account & sharing">⚙︎</button>
+  </header>
+
+  <nav class="main-tabs">
+    <button data-tab="search" class="active">🔎 Search</button>
+    <button data-tab="ai">✨ Ask AI</button>
+    <button data-tab="library">📚 Library</button>
+  </nav>
+
+  <main>
+    <!-- SEARCH -->
+    <div id="tab-search" class="tab active">
+      <div class="search-hero">
+        <div id="lib-title" class="lib-title"></div>
+        <form id="search-form" class="searchbar">
+          <input id="search-input" type="search" dir="auto" placeholder="Search your library… e.g. diabetes / السكري" autocomplete="off">
+          <button class="btn primary">Search</button>
+        </form>
+        <div class="search-tools">
+          <button type="button" class="btn small refine-btn" id="refine-btn">☰ Refine</button>
+          <div id="active-filters" class="active-filters"></div>
+        </div>
+      </div>
+
+      <div id="refine" class="refine hidden">
+        <div class="refine-head"><b>Refine your search</b><button type="button" class="link" id="refine-reset">Reset</button></div>
+        <div class="refine-cols">
+          <div><div class="filter-title">Subject</div><div id="subject-filters" class="checklist"></div></div>
+          <div><div class="filter-title">Content type</div><div id="type-filters" class="checklist"></div></div>
+          <div><div class="filter-title">Search options</div>
+            <label class="check"><input type="checkbox" id="smart-toggle"><span>Include synonyms, abbreviations and the Arabic/English translation (AI)</span></label></div>
+        </div>
+        <div class="refine-foot"><button type="button" class="btn primary" id="refine-apply">Apply</button></div>
+      </div>
+
+      <div id="search-status" class="status"></div>
+      <div id="results"></div>
+    </div>
+
+    <!-- AI -->
+    <div id="tab-ai" class="tab">
+      <div class="ai-note">🔒 <b>Closed AI.</b> It answers only from the files in this library and links each fact to the exact page, slide or minute. It does not use the internet. The subject filters from the Search tab apply here too.</div>
+      <div id="chat"></div>
+      <div id="pinned" class="pinned hidden"></div>
+      <form id="chat-form" class="chatbar">
+        <textarea id="chat-input" dir="auto" rows="2" placeholder="Ask a question… (English or العربية)"></textarea>
+        <button class="btn primary">Ask</button>
+      </form>
+    </div>
+
+    <!-- LIBRARY -->
+    <div id="tab-library" class="tab">
+      <div id="upload-panel" class="card">
+        <h3>Add to your library</h3>
+        <div class="row wrap">
+          <label class="label inline">Subject
+            <select id="up-subject"></select>
+          </label>
+          <input id="up-new-subject" placeholder="…or type a new subject" dir="auto">
+        </div>
+
+        <label id="drop" class="drop">
+          <input type="file" id="file-input" multiple
+            accept=".pdf,.pptx,.docx,.png,.jpg,.jpeg,.webp,.heic,.heif,.gif,.mp4,.webm,.mov,.m4v,.m4a,.mp3,.wav,.ogg,.aac">
+          <strong>Tap to choose files</strong> or drop them here
+          <small>PDF · PowerPoint (.pptx) · Word (.docx) · photos & handwritten notes · video · audio (up to 50 MB each, or several GB with Big storage switched on in ⚙︎ Settings)</small>
+        </label>
+
+        <label class="toggle"><input type="checkbox" id="opt-ocr-all"> AI-read every PDF page. Use this for scanned books, handwritten notes, or Arabic PDFs whose text comes out scrambled. It's slower.</label>
+        <label class="toggle"><input type="checkbox" id="opt-ocr-slides"> AI-read the pictures inside PowerPoint slides</label>
+
+        <details class="yt">
+          <summary>▶️ Add a YouTube lecture</summary>
+          <div class="row wrap">
+            <input id="yt-url" placeholder="https://www.youtube.com/watch?v=…">
+            <input id="yt-title" placeholder="Title (optional)" dir="auto">
+            <input id="yt-min" type="number" min="1" max="600" placeholder="Length in minutes">
+            <button id="yt-add" type="button" class="btn">Add video</button>
+          </div>
+          <small class="muted">Public videos only. The AI transcribes the video so you can jump to the exact minute.</small>
+        </details>
+
+        <div id="upload-log" class="log"></div>
+      </div>
+
+      <div id="viewer-banner" class="card notice hidden">👁 You're viewing a shared library. You can search, open files and ask the AI, but you can't add or delete files.</div>
+
+      <h3 class="section-title">Files <span id="doc-count" class="muted"></span></h3>
+      <input id="doc-filter" type="search" dir="auto" placeholder="Filter files by name…" class="doc-filter">
+      <div id="doc-list"></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ FILE VIEWER ============ -->
+<div id="viewer" class="overlay hidden">
+  <div class="viewer-head">
+    <button id="v-close" class="icon-btn" title="Close">✕</button>
+    <div class="v-title"><div id="v-title"></div><div id="v-loc" class="muted"></div></div>
+    <div class="v-nav" id="v-nav">
+      <button id="v-prev" class="btn small">‹</button>
+      <input id="v-num" type="number" min="1">
+      <span id="v-total" class="muted"></span>
+      <button id="v-next" class="btn small">›</button>
+    </div>
+  </div>
+  <div class="viewer-body">
+    <div id="v-main" class="v-main"></div>
+    <aside class="v-side">
+      <div class="v-side-actions">
+        <button class="btn small" data-tr="Arabic">ترجم للعربية</button>
+        <button class="btn small" data-tr="English">Translate to English</button>
+        <button class="btn small" id="v-ask">✨ Ask AI about this</button>
+        <a id="v-open" class="btn small" target="_blank" rel="noopener">Open original ↗</a>
+      </div>
+      <div id="v-trans" class="v-trans hidden" dir="auto"></div>
+      <div id="v-text" class="v-text" dir="auto"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings" class="overlay modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Account & sharing</h3><button class="icon-btn" id="settings-close">✕</button></div>
+    <div id="settings-body"></div>
+  </div>
+</div>
+
+<div id="name-modal" class="overlay modal hidden">
+  <div class="modal-card">
+    <h3 style="margin-top:0">Name your library</h3>
+    <p style="font-size:14px;margin-top:0">This is the name everyone sees when they open your library with your code. Your email stays private.</p>
+    <input id="name-input" dir="auto" placeholder="e.g. Dr. Ali's Medical Library" style="width:100%;margin-bottom:10px" maxlength="60">
+    <button id="name-save" class="btn primary wide">Save</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+/* =====================================================================
+   MedVault: a personal medical library with search and a closed AI.
+   You don't need to edit this file. Your settings go in config.js.
+   ===================================================================== */
+(() => {
+'use strict';
+
+const C = window.APP_CONFIG || {};
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const APP = C.APP_NAME || 'MedVault';
+document.title = APP;
+$$('.app-name').forEach(e => (e.textContent = APP));
+
+if (!C.SUPABASE_URL || C.SUPABASE_URL.includes('PASTE') || !C.SUPABASE_ANON_KEY || C.SUPABASE_ANON_KEY.includes('PASTE')) {
+  $('#setup-warning').classList.remove('hidden');
+  return;
+}
+
+const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+const PDF_OPTS = { cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' };
+const SUPA_MAX_MB = 50;      // Supabase free plan limit per file
+const R2_MAX_MB = 4900;      // Cloudflare R2 single upload limit
+const AI_MEDIA_MAX_MB = 2000; // Gemini free limit per video/audio file
+
+const KINDS = {
+  pdf:     { icon: '📕', name: 'PDF',        unit: 'Page' },
+  pptx:    { icon: '📊', name: 'PowerPoint', unit: 'Slide' },
+  docx:    { icon: '📄', name: 'Word',       unit: 'Part' },
+  image:   { icon: '🖼️', name: 'Image',      unit: 'Image' },
+  video:   { icon: '🎬', name: 'Video',      unit: 'Time' },
+  audio:   { icon: '🎧', name: 'Audio',      unit: 'Time' },
+  youtube: { icon: '▶️', name: 'YouTube',    unit: 'Time' },
+};
+const isMedia = k => k === 'video' || k === 'audio' || k === 'youtube';
+
+const S = {
+  user: null, isAnon: false, libs: [], lib: null, docs: [],
+  subjects: new Set(), types: new Set(), lastTerms: [], lastRows: [],
+  chat: [], pinned: null, expandCache: new Map(),
+};
+
+/* ---------------- small helpers ---------------- */
+function toast(msg, ms = 3000) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+}
+function locLabel(kind, loc) { return isMedia(kind) ? fmtTime(loc) : `${KINDS[kind]?.unit || 'Part'} ${loc}`; }
+function blobToBase64(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function extOf(name) { return (String(name).split('.').pop() || '').toLowerCase(); }
+function guessMime(name) {
+  const e = extOf(name);
+  return ({ pdf: 'application/pdf', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+    webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm',
+    mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac' })[e] || 'application/octet-stream';
+}
+function kindOf(file) {
+  const e = extOf(file.name), t = file.type || '';
+  if (e === 'pdf') return 'pdf';
+  if (e === 'pptx') return 'pptx';
+  if (e === 'docx') return 'docx';
+  if (t.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'heic', 'heif', 'gif'].includes(e)) return 'image';
+  if (t.startsWith('video/') || ['mp4', 'webm', 'mov', 'm4v'].includes(e)) return 'video';
+  if (t.startsWith('audio/') || ['mp3', 'm4a', 'wav', 'ogg', 'aac'].includes(e)) return 'audio';
+  return null;
+}
+function youtubeId(url) {
+  const m = String(url).match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+/* ------------- Arabic + English search normalisation -------------
+   Removes tashkeel/tatweel and unifies أ إ آ ا, ى ي, ة ه, ؤ و, ئ ي so
+   "السكّري" = "السكري" and "Diabetes" = "diabetes".              */
+const DIAC = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+function norm(s) {
+  return String(s || '').normalize('NFKC').toLowerCase().replace(DIAC, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ').trim();
+}
+const DIAC_RE = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
+const CHAR_CLASS = { 'ا': '[اأإآٱ]', 'ي': '[يىئ]', 'ه': '[هة]', 'و': '[وؤ]' };
+function termRegex(terms) {
+  const parts = [...new Set(terms)].filter(t => t && t.length > 1).sort((a, b) => b.length - a.length)
+    .map(t => [...t].map(ch => ch === ' ' ? '\\s+' : (CHAR_CLASS[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join(DIAC_RE) + DIAC_RE);
+  if (!parts.length) return null;
+  try { return new RegExp('(' + parts.join('|') + ')', 'giu'); } catch { return null; }
+}
+function highlight(text, re) {
+  text = String(text || '');
+  if (!re) return esc(text);
+  let out = '', last = 0;
+  re.lastIndex = 0;
+  text.replace(re, (m, _g, idx) => { out += esc(text.slice(last, idx)) + '<mark>' + esc(m) + '</mark>'; last = idx + m.length; return m; });
+  return out + esc(text.slice(last));
+}
+function snippet(text, re, len = 240) {
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  let idx = 0;
+  if (re) { re.lastIndex = 0; const m = re.exec(text); if (m) idx = m.index; re.lastIndex = 0; }
+  const start = Math.max(0, idx - 80), piece = text.slice(start, start + len);
+  return (start > 0 ? '… ' : '') + highlight(piece, re) + (start + len < text.length ? ' …' : '');
+}
+function trimAround(text, re, max = 1800) {
+  text = String(text || '');
+  if (text.length <= max) return text;
+  let idx = 0;
+  if (re) { re.lastIndex = 0; const m = re.exec(text); if (m) idx = m.index; re.lastIndex = 0; }
+  const start = Math.max(0, Math.min(idx - 400, text.length - max));
+  return text.slice(start, start + max);
+}
+const STOP = new Set(('what is are was were the a an of in on at for to and or how why does do did with about define definition explain ' +
+  'tell me give list describe which who when where can could should please وما ما هو هي في من على عن الى إلى ماذا كيف لماذا هل و او أو ' +
+  'اشرح عرف تعريف ماهو ماهي').split(' ').map(norm));
+function plainTerms(q) {
+  const words = norm(q).split(/[\s,.;:!?؟،()[\]"'/\\]+/).filter(w => w.length > 1 && !STOP.has(w));
+  const set = new Set(words);
+  if (words.length > 1 && words.length <= 4) set.add(words.join(' '));
+  return [...set].slice(0, 14);
+}
+const likeEsc = t => t.replace(/[\\%_]/g, m => '\\' + m);
+
+/* ---------------- Closed AI: runs inside your Supabase database (ai_generate).
+   Your Google key is stored privately in the database and never reaches visitors. ---------------- */
+const MODEL = C.AI_MODEL || 'gemini-flash-latest';
+class RateLimitErr extends Error {}
+async function gemini(parts, o = {}) {
+  const gc = {};
+  if (o.json) gc.responseMimeType = 'application/json';
+  if (o.low) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';
+  const body = { contents: [{ role: 'user', parts }], generationConfig: gc };
+  if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
+  const { data, error } = await sb.rpc('ai_generate', { p_body: body, p_model: MODEL });
+  if (error) {
+    if (/AI_KEY_MISSING/.test(error.message)) throw new Error('The AI key is not set yet. Tap ⚙︎ (top right) and paste your Google AI key.');
+    if (/function .*ai_generate|could not find/i.test(error.message)) throw new Error('The AI is not installed yet. Run add-ai.sql in Supabase (see the guide).');
+    if (/timeout/i.test(error.message)) throw new RateLimitErr('timeout');
+    throw new Error(error.message);
+  }
+  if (data.status === 429 || data.status === 503) throw new RateLimitErr('rate limit');
+  let d = {};
+  try { d = JSON.parse(data.text || '{}'); } catch { /* ignore */ }
+  if (data.status !== 200) {
+    const m = d?.error?.message || ('AI error ' + data.status);
+    if (/api key/i.test(m)) throw new Error('Your Google AI key was rejected. Check it in ⚙︎ Settings. (' + m + ')');
+    throw new Error(m);
+  }
+  const ps = d?.candidates?.[0]?.content?.parts || [];
+  return ps.filter(p => p.text && !p.thought).map(p => p.text).join('');
+}
+function pj(t) {
+  try { return JSON.parse(t); } catch { const m = String(t).match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : {}; } catch { return {}; } }
+}
+const OCR_PROMPT = `Read this image. It may be a typed page, a lecture slide, a whiteboard photo, a table or HANDWRITTEN notes, in Arabic and/or English.
+1) Transcribe ALL text exactly, in its original language (do not translate). Keep line breaks, headings, lists, arrows and labels. Write [unclear] for unreadable words.
+2) If there is a diagram, chart, table or picture, add a line starting with "Figure:" describing it briefly in English, including its labels.
+Plain text only.`;
+const CHAT_SYSTEM = `You are a CLOSED-BOOK study assistant for a private medical library.
+STRICT RULES:
+1. Use ONLY the numbered SOURCES. Never use outside knowledge, memory or the internet, even if you know the answer.
+2. If the sources do not contain the answer, say clearly that this library does not cover it (in the user's language). You may mention related topics the sources do cover. Never invent facts.
+3. Cite every fact with its source number in square brackets, like [2] or [1][3].
+4. Answer in the language of the question (Arabic → Arabic, English → English). In Arabic answers add the English medical term in parentheses when useful.
+5. Be clear and organised: short paragraphs, bullet points, bold key terms. Suit a medical student.`;
+const TRANSCRIBE_RULES = `Rules:
+- Write exactly what is said, in the language spoken. Arabic stays Arabic, English stays English, mixed stays mixed. Do NOT translate.
+- Split into segments of about 15-40 seconds.
+- "t" = when the segment starts, in SECONDS from the very beginning of the WHOLE file (not from the start of this part).
+- If slides or board writing are visible, add the important visible text in square brackets, e.g. [On screen: Insulin resistance].
+- If there is no speech in this part, return an empty list.
+Return JSON: {"segments":[{"t": <number>, "text": "<words>"}]}`;
+
+async function aiLocal(action, b) {
+  switch (action) {
+    case 'ocr':
+      return { text: await gemini([{ inlineData: { mimeType: b.mime || 'image/jpeg', data: b.image } }, { text: OCR_PROMPT }]) };
+    case 'expand': {
+      const t = await gemini([{ text: `Medical search query: "${String(b.query || '').slice(0, 300)}"
+Return JSON {"terms":[...]} with 4-12 short keywords or phrases a textbook page or lecture slide about this topic would contain:
+- the main concept in English AND in Arabic (as used in Arab medical schools)
+- common synonyms, abbreviations (e.g. DM, MI, HTN) and singular forms
+Never include question words or generic words such as "what", "definition", "ما", "تعريف". English in lowercase.` }], { json: true });
+      return { terms: (pj(t).terms || []).filter(x => typeof x === 'string').slice(0, 14) };
+    }
+    case 'chat': {
+      const src = (b.sources || []).slice(0, 14).map(s => `[${s.n}] (${s.label})\n${String(s.text).slice(0, 2500)}`).join('\n\n');
+      const hist = (b.history || []).slice(-6).map(m => (m.role === 'user' ? 'USER: ' : 'ASSISTANT: ') + String(m.text).slice(0, 1500)).join('\n');
+      const prompt = `SOURCES (the ONLY information you may use):\n\n${src}\n\n` + (hist ? `EARLIER CONVERSATION (context only):\n${hist}\n\n` : '') + `QUESTION: ${String(b.question || '').slice(0, 2000)}`;
+      return { text: await gemini([{ text: prompt }], { system: CHAT_SYSTEM }) };
+    }
+    case 'translate': {
+      const to = b.target === 'Arabic' ? 'Arabic' : 'English';
+      return { text: await gemini([{ text: `Translate the following text into ${to}. Keep medical terms accurate${to === 'Arabic' ? ' and add the English term in parentheses after important medical terms' : ''}. Keep timestamps like [12:30] unchanged. Return only the translation.\n\n${String(b.text || '').slice(0, 9000)}` }], { system: 'You are a precise medical translator.' }) };
+    }
+    case 'upload_url': {
+      const ext = String(b.ext || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin';
+      return { backend: 'supabase', path: `${S.user.id}/${b.id}/file.${ext}` };
+    }
+    case 'file_delete': return { ok: true };
+    case 'file_url': throw new Error('This file is stored in big-file storage, which is not set up.');
+    case 'transcribe': {
+      const has = typeof b.start === 'number' && typeof b.end === 'number';
+      const fp = { fileData: b.mime ? { fileUri: b.uri, mimeType: b.mime } : { fileUri: b.uri } };
+      if (has && b.kind !== 'audio') fp.videoMetadata = { startOffset: Math.floor(b.start) + 's', endOffset: Math.ceil(b.end) + 's' };
+      const range = has ? ` ONLY the part from ${fmtTime(b.start)} to ${fmtTime(b.end)} (second ${Math.floor(b.start)} to second ${Math.ceil(b.end)})` : '';
+      const t = await gemini([fp, { text: `Transcribe the speech in this lecture video${range}.\n` + TRANSCRIBE_RULES }], { json: true, low: true });
+      return { segments: pj(t).segments || [] };
+    }
+    case 'transcribe_inline': {
+      const t = await gemini([{ inlineData: { mimeType: b.mime, data: b.data } }, { text: `Transcribe the speech in this ${b.kind === 'audio' ? 'audio recording' : 'lecture video'}.\n` + TRANSCRIBE_RULES }], { json: true, low: true });
+      return { segments: pj(t).segments || [] };
+    }
+    default: throw new Error('Unknown AI action ' + action);
+  }
+}
+async function ai(action, payload = {}, onWait, retries = 6) {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try { return await aiLocal(action, payload); }
+    catch (e) {
+      if (!(e instanceof RateLimitErr)) throw e;
+      if (attempt >= retries - 1) throw new Error('rate limit');
+      const wait = 20000 + attempt * 15000;
+      onWait && onWait(wait);
+      await sleep(wait);
+    }
+  }
+  throw new Error('The free AI limit is busy. Please try again in a few minutes.');
+}
+async function expandTerms(q) {
+  const base = plainTerms(q);
+  const key = norm(q);
+  if (S.expandCache.has(key)) return S.expandCache.get(key);
+  let terms = base;
+  try {
+    const r = await ai('expand', { query: q }, null, 1);
+    const extra = (r.terms || []).map(norm).filter(t => t.length > 1 && !STOP.has(t));
+    terms = [...new Set([...base, ...extra])].slice(0, 18);
+  } catch (e) { console.warn('expand failed', e); }
+  S.expandCache.set(key, terms);
+  return terms;
+}
+
+/* ---------------- database search ---------------- */
+const TYPE_GROUPS = {
+  pdf:    { label: 'Books & PDFs',      icon: '📕', kinds: ['pdf'] },
+  slides: { label: 'Lecture slides',    icon: '📊', kinds: ['pptx'] },
+  media:  { label: 'Videos & audio',    icon: '🎬', kinds: ['video', 'audio', 'youtube'] },
+  notes:  { label: 'Notes & pictures',  icon: '🖼️', kinds: ['image'] },
+  docs:   { label: 'Word documents',    icon: '📄', kinds: ['docx'] },
+};
+function allowedKinds() { return S.types.size ? new Set([...S.types].flatMap(g => TYPE_GROUPS[g].kinds)) : null; }
+async function searchRows(terms, limit = 400) {
+  const subj = [...S.subjects];
+  const { data, error } = await sb.rpc('search_chunks', {
+    p_owner: S.lib.owner, p_terms: terms.map(likeEsc), p_subjects: subj.length ? subj : null, p_limit: limit,
+  });
+  if (error) throw error;
+  const kinds = allowedKinds();
+  return (data || []).filter(r => !kinds || kinds.has(r.kind));
+}
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+let authMode = 'signin';
+$$('[data-auth-tab]').forEach(b => b.onclick = () => {
+  authMode = b.dataset.authTab;
+  $$('[data-auth-tab]').forEach(x => x.classList.toggle('active', x === b));
+  $('#auth-submit').textContent = authMode === 'signin' ? 'Sign in' : 'Create account';
+  $('#auth-pass').autocomplete = authMode === 'signin' ? 'current-password' : 'new-password';
+  authMsg('');
+});
+function authMsg(t, ok = false) { const m = $('#auth-msg'); m.textContent = t; m.classList.toggle('ok', ok); }
+
+$('#auth-form').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('#auth-email').value.trim(), password = $('#auth-pass').value;
+  const btn = $('#auth-submit'); btn.disabled = true; authMsg('');
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) { authMsg('Account created! Check your email for a confirmation link, then sign in.', true); return; }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+    await enterApp();
+  } catch (err) { authMsg(err.message); }
+  finally { btn.disabled = false; }
+};
+
+$('#code-form').onsubmit = async e => {
+  e.preventDefault();
+  const code = $('#code-input').value.trim();
+  if (!code) return;
+  authMsg('Opening…', true);
+  try {
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      const { error } = await sb.auth.signInAnonymously();
+      if (error) throw new Error('Guest access is turned off. The site owner must enable "Allow anonymous sign-ins" in Supabase (see guide). ' + error.message);
+    }
+    const owner = await joinLibrary(code, $('#guest-name').value.trim());
+    localStorage.setItem('mv_lastLib', owner);
+    await enterApp();
+  } catch (err) { authMsg(err.message); }
+};
+
+async function joinLibrary(code, name) {
+  const { data, error } = await sb.rpc('join_library', { p_code: code, p_name: name || null });
+  if (error) throw new Error(/not found/i.test(error.message) ? 'That library code was not found. Check it and try again.' : error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return row.owner;
+}
+
+async function enterApp() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return showAuth();
+  S.user = user;
+  S.isAnon = !!user.is_anonymous;
+  if (!S.isAnon) await ensureOwnLibrary();
+  await loadLibs();
+  if (!S.libs.length) {
+    await sb.auth.signOut();
+    authMsg(S.isAnon ? 'No library to show. Enter a valid library code.' : 'Your library could not be created. Run fix-permissions.sql in Supabase (SQL Editor → New query), then sign in again.');
+    return showAuth();
+  }
+  $('#auth-screen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  const last = localStorage.getItem('mv_lastLib');
+  await setLib(S.libs.find(l => l.owner === last) || S.libs[0]);
+  const own = S.libs.find(l => l.mine);
+  if (own && (S.justCreated || own.name === 'My Library' || own.name.endsWith("'s Library"))) await askLibraryName(own);
+  if (!S.isAnon) {
+    const { data: info, error } = await sb.rpc('ai_key_info');
+    if (error || !info.set) { openSettings(); toast('Paste your Google AI key here to switch on the AI', 6000); }
+  }
+}
+function askLibraryName(own) {
+  return new Promise(resolve => {
+    const m = $('#name-modal'); m.classList.remove('hidden');
+    const inp = $('#name-input'); inp.value = own.name === 'My Library' || own.name.endsWith("'s Library") ? '' : own.name; inp.focus();
+    $('#name-save').onclick = async () => {
+      const name = inp.value.trim();
+      if (name.length < 2) return toast('Please type a name for your library');
+      const { error } = await sb.from('libraries').update({ name }).eq('owner', own.owner);
+      if (error) return toast(error.message, 6000);
+      S.justCreated = false; m.classList.add('hidden');
+      await loadLibs(); const me = S.libs.find(l => l.mine); if (me && S.lib.owner === me.owner) { S.lib = me; renderLibTitle(); }
+      $('#lib-select').value = S.lib.owner; toast('Saved: ' + name); resolve();
+    };
+  });
+}
+function renderLibTitle() {
+  $('#lib-title').innerHTML = S.lib ? `<span class="lib-name" dir="auto">📚 ${esc(S.lib.name)}</span>${S.lib.mine ? '' : '<span class="badge">shared with you</span>'}` : '';
+}
+function showAuth() { $('#app').classList.add('hidden'); $('#auth-screen').classList.remove('hidden'); }
+
+async function ensureOwnLibrary() {
+  const { data } = await sb.from('libraries').select('owner').eq('owner', S.user.id).maybeSingle();
+  if (!data) {
+    const { error } = await sb.from('libraries').insert({ owner: S.user.id, name: 'My Library' });
+    if (error) { console.error(error); toast('Could not create your library: ' + error.message, 8000); }
+    else S.justCreated = true;
+  }
+}
+async function loadLibs() {
+  const libs = [];
+  if (!S.isAnon) {
+    const { data } = await sb.from('libraries').select('owner,name,share_code').eq('owner', S.user.id).maybeSingle();
+    if (data) libs.push({ ...data, mine: true });
+  }
+  const { data: joined } = await sb.from('library_access').select('owner, libraries(owner,name)').eq('viewer', S.user.id);
+  (joined || []).forEach(j => { if (j.libraries && j.owner !== S.user.id) libs.push({ owner: j.owner, name: j.libraries.name, mine: false }); });
+  S.libs = libs;
+  const sel = $('#lib-select');
+  sel.innerHTML = libs.map(l => `<option value="${l.owner}">${l.mine ? '📚 ' : '👥 '}${esc(l.name)}${l.mine ? ' (mine)' : ''}</option>`).join('');
+}
+$('#lib-select').onchange = e => setLib(S.libs.find(l => l.owner === e.target.value));
+
+async function setLib(lib) {
+  S.lib = lib;
+  $('#lib-select').value = lib.owner;
+  localStorage.setItem('mv_lastLib', lib.owner);
+  S.subjects.clear(); S.types.clear(); S.chat = []; S.pinned = null;
+  $('#results').innerHTML = ''; $('#search-status').innerHTML = ''; $('#chat').innerHTML = ''; renderPinned();
+  $('#upload-panel').classList.toggle('hidden', !lib.mine);
+  $('#viewer-banner').classList.toggle('hidden', !!lib.mine);
+  renderLibTitle(); renderActiveFilters();
+  if (!lib.mine) sb.rpc('touch_library', { p_owner: lib.owner }).then(() => {}, () => {});
+  await loadDocs();
+  if (!S.docs.length) {
+    $('#results').innerHTML = `<div class="empty">${lib.mine ? 'Your library is empty. Open the <b>📚 Library</b> tab to upload your first files.' : 'This library has no files yet.'}</div>`;
+  }
+}
+
+/* =====================================================================
+   DOCUMENTS LIST + FILTERS
+   ===================================================================== */
+async function loadDocs() {
+  const { data, error } = await sb.from('documents').select('*').eq('owner', S.lib.owner).order('created_at', { ascending: false });
+  if (error) { toast(error.message); return; }
+  S.docs = data || [];
+  renderFilters(); renderDocs(); renderSubjectSelect();
+  if (S.docs.length && $('#results .empty') && !$('#search-input').value.trim()) $('#results').innerHTML = '';
+}
+function subjectsInLib() { return [...new Set(S.docs.map(d => d.subject))].sort((a, b) => a.localeCompare(b)); }
+
+function renderFilters() {
+  const subj = subjectsInLib();
+  $('#subject-filters').innerHTML = subj.length
+    ? subj.map(x => `<label class="check"><input type="checkbox" data-subj="${esc(x)}" ${S.subjects.has(x) ? 'checked' : ''}><span dir="auto">${esc(x)}</span><span class="cnt">${S.docs.filter(d => d.subject === x).length}</span></label>`).join('')
+    : '<span class="muted">No subjects yet</span>';
+  const present = new Set(S.docs.map(d => d.kind));
+  const groups = Object.entries(TYPE_GROUPS).filter(([, g]) => g.kinds.some(k => present.has(k)));
+  $('#type-filters').innerHTML = groups.length
+    ? groups.map(([key, g]) => `<label class="check"><input type="checkbox" data-group="${key}" ${S.types.has(key) ? 'checked' : ''}><span>${g.icon} ${g.label}</span></label>`).join('')
+    : '<span class="muted">No files yet</span>';
+  renderActiveFilters();
+}
+function renderActiveFilters() {
+  const chips = [...[...S.subjects].map(x => `<span class="fchip" data-rm-subj="${esc(x)}" dir="auto">${esc(x)} ✕</span>`),
+                 ...[...S.types].map(g => `<span class="fchip" data-rm-group="${g}">${TYPE_GROUPS[g].label} ✕</span>`)];
+  $('#active-filters').innerHTML = chips.length ? `<span class="muted">Filters:</span> ${chips.join('')} <button type="button" class="link" id="clear-filters">clear all</button>` : '';
+  $('#refine-btn').classList.toggle('on', chips.length > 0);
+  $('#refine-btn').textContent = chips.length ? `☰ Refine (${chips.length})` : '☰ Refine';
+}
+$('#subject-filters').onchange = e => { const x = e.target.dataset.subj; if (x == null) return; e.target.checked ? S.subjects.add(x) : S.subjects.delete(x); renderActiveFilters(); };
+$('#type-filters').onchange = e => { const g = e.target.dataset.group; if (!g) return; e.target.checked ? S.types.add(g) : S.types.delete(g); renderActiveFilters(); };
+$('#active-filters').onclick = e => {
+  const a = e.target.closest('[data-rm-subj]'), b = e.target.closest('[data-rm-group]');
+  if (a) S.subjects.delete(a.dataset.rmSubj);
+  if (b) S.types.delete(b.dataset.rmGroup);
+  if (e.target.id === 'clear-filters') { S.subjects.clear(); S.types.clear(); }
+  if (a || b || e.target.id === 'clear-filters') { renderFilters(); if ($('#search-input').value.trim()) runSearch(); }
+};
+$('#refine-btn').onclick = () => $('#refine').classList.toggle('hidden');
+$('#refine-apply').onclick = () => { $('#refine').classList.add('hidden'); if ($('#search-input').value.trim()) runSearch(); else $('#search-input').focus(); };
+$('#refine-reset').onclick = () => { S.subjects.clear(); S.types.clear(); renderFilters(); };
+
+function renderSubjectSelect() {
+  const all = [...new Set([...(C.DEFAULT_SUBJECTS || []), ...subjectsInLib()])];
+  const sel = $('#up-subject'), prev = sel.value || localStorage.getItem('mv_lastSubject');
+  sel.innerHTML = all.map(s => `<option>${esc(s)}</option>`).join('');
+  if (prev && all.includes(prev)) sel.value = prev;
+}
+
+function renderDocs() {
+  const f = norm($('#doc-filter').value);
+  const list = S.docs.filter(d => !f || norm(d.title + ' ' + d.subject).includes(f));
+  $('#doc-count').textContent = `(${S.docs.length})`;
+  if (!list.length) { $('#doc-list').innerHTML = `<div class="empty">${S.docs.length ? 'No matching files.' : 'No files yet.'}</div>`; return; }
+  $('#doc-list').innerHTML = list.map(d => {
+    const k = KINDS[d.kind] || {};
+    const st = d.status === 'ready' ? `${d.units || 0} ${isMedia(d.kind) ? 'transcript lines' : (k.unit || 'part').toLowerCase() + ((d.units || 0) === 1 ? '' : 's')}`
+      : d.status === 'error' ? '<span class="st-error">⚠ failed, delete and upload again</span>'
+      : '<span class="st-processing">⏳ processing…</span>';
+    return `<div class="doc" data-id="${d.id}">
+      <div style="font-size:24px">${k.icon || '📁'}</div>
+      <div class="grow" data-open="${d.id}">
+        <div class="t" dir="auto">${esc(d.title)}</div>
+        <div class="muted" style="font-size:13px"><span class="badge subj">${esc(d.subject)}</span>${k.name || d.kind} · ${st}</div>
+      </div>
+      ${S.lib.mine ? `<button class="btn small" data-edit="${d.id}" title="Rename / change subject">✏️</button><button class="btn small danger" data-del="${d.id}" title="Delete">🗑</button>` : ''}
+    </div>`;
+  }).join('');
+}
+$('#doc-filter').oninput = renderDocs;
+$('#doc-list').onclick = async e => {
+  const open = e.target.closest('[data-open]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (open) { const d = S.docs.find(x => x.id === open.dataset.open); openViewer(d.id, isMedia(d.kind) ? 0 : 1); }
+  if (ed) {
+    const d = S.docs.find(x => x.id === ed.dataset.edit);
+    const title = prompt('File title:', d.title); if (title === null) return;
+    const subject = prompt('Subject:', d.subject); if (subject === null) return;
+    const { error } = await sb.from('documents').update({ title: title.trim() || d.title, subject: subject.trim() || d.subject }).eq('id', d.id);
+    if (error) return toast(error.message);
+    await loadDocs(); toast('Saved');
+  }
+  if (del) {
+    const d = S.docs.find(x => x.id === del.dataset.del);
+    if (!confirm(`Delete "${d.title}"? This cannot be undone.`)) return;
+    if (d.storage_path) {
+      if (d.backend === 'r2') {
+        try { const { data: url } = await sb.rpc('r2_url', { p_path: d.storage_path, p_method: 'DELETE' }); if (url) await fetch(url, { method: 'DELETE' }); } catch (e) { console.warn(e); }
+      } else await sb.storage.from('library').remove([d.storage_path]);
+    }
+    try {
+      const pre = `${d.owner}/${d.id}/t`;
+      const { data: th } = await sb.storage.from('library').list(pre, { limit: 1000 });
+      if (th && th.length) await sb.storage.from('library').remove(th.map(f => `${pre}/${f.name}`));
+    } catch (e) { console.warn(e); }
+    const { error } = await sb.from('documents').delete().eq('id', d.id);
+    if (error) return toast(error.message);
+    await loadDocs(); toast('Deleted');
+  }
+};
+
+/* =====================================================================
+   SEARCH
+   ===================================================================== */
+const smart = $('#smart-toggle');
+smart.checked = localStorage.getItem('mv_smart') !== '0';
+smart.onchange = () => localStorage.setItem('mv_smart', smart.checked ? '1' : '0');
+
+$('#search-form').onsubmit = e => { e.preventDefault(); $('#refine').classList.add('hidden'); runSearch(); };
+let searchSeq = 0;
+async function runSearch() {
+  const q = $('#search-input').value.trim();
+  if (!q || !S.lib) return;
+  const my = ++searchSeq;
+  $('#search-status').textContent = 'Searching…';
+  $('#results').innerHTML = '';
+  try {
+    const terms = smart.checked ? await expandTerms(q) : plainTerms(q);
+    if (!terms.length) { $('#search-status').textContent = 'Type a more specific word.'; return; }
+    const rows = await searchRows(terms);
+    if (my !== searchSeq) return;
+    S.lastTerms = terms; S.lastRows = rows;
+    renderResults(rows, terms, q);
+  } catch (err) { $('#search-status').textContent = 'Search error: ' + err.message; }
+}
+
+function thumbPath(docId, loc) { return `${S.lib.owner}/${docId}/t/${Math.round(loc)}.jpg`; }
+function renderResults(rows, terms, q) {
+  const re = termRegex(terms);
+  const docInfo = Object.fromEntries(S.docs.map(d => [d.id, d]));
+  const groups = new Map();
+  for (const r of rows) {
+    let g = groups.get(r.doc_id);
+    if (!g) groups.set(r.doc_id, g = { id: r.doc_id, title: r.title, kind: r.kind, subject: r.subject, hits: [], best: 0, total: 0 });
+    g.hits.push(r); g.best = Math.max(g.best, r.score); g.total += r.score;
+  }
+  const list = [...groups.values()].sort((a, b) => b.best - a.best || b.total - a.total);
+  const extra = terms.filter(t => t !== norm(q));
+  $('#search-status').innerHTML = `<div class="results-head"><div><b>${list.length}</b> ${list.length === 1 ? 'source' : 'sources'} · <b>${rows.length}</b> matches for <b dir="auto">“${esc(q)}”</b></div>
+    <button type="button" class="btn small" id="edit-search">✎ Edit search</button></div>` +
+    (extra.length ? `<div class="also muted">Also searched: ${extra.map(t => `<span dir="auto">${esc(t)}</span>`).join(' · ')}</div>` : '');
+  $('#edit-search').onclick = () => { $('#refine').classList.remove('hidden'); const i = $('#search-input'); i.focus(); i.select(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (!list.length) {
+    const busy = S.docs.some(d => d.status === 'processing');
+    $('#results').innerHTML = `<div class="empty">${busy ? '⏳ Some of your files are still being processed. Pages already processed are searchable; try again in a minute.<br><br>' : ''}Nothing found. Try another word, or remove filters.</div>`;
+    return;
+  }
+  $('#results').innerHTML = list.map(g => {
+    g.hits.sort((a, b) => b.score - a.score || a.loc - b.loc);
+    const k = KINDS[g.kind] || {};
+    const hasT = docInfo[g.id]?.has_thumbs;
+    const hitHtml = (h, hide) => `<div class="hit ${hide ? 'hidden extra' : ''}" data-doc="${g.id}" data-loc="${h.loc}">
+        ${hasT ? `<img class="thumb" alt="" loading="lazy" data-thumb="${thumbPath(g.id, h.loc)}">` : ''}
+        <div class="hit-body"><div class="hit-loc">${esc(h.label || locLabel(g.kind, h.loc))}</div>
+        <div class="hit-text" dir="auto">${snippet(h.content, re)}</div></div></div>`;
+    return `<div class="result">
+      <div class="result-head"><div class="result-icon">${k.icon || '📁'}</div>
+        <div><div class="result-title" dir="auto">${esc(g.title)}</div>
+        <span class="badge subj">${esc(g.subject)}</span><span class="badge">${k.name || g.kind}</span><span class="badge">${g.hits.length} match${g.hits.length > 1 ? 'es' : ''}</span></div></div>
+      ${g.hits.map((h, i) => hitHtml(h, i >= 5)).join('')}
+      ${g.hits.length > 5 ? `<div class="more"><button class="link" data-more>Show all ${g.hits.length} matches ▾</button></div>` : ''}
+    </div>`;
+  }).join('');
+  loadThumbs($('#results'));
+}
+async function loadThumbs(root) {
+  const imgs = $$('img[data-thumb]', root).filter(i => !i.src);
+  imgs.forEach(i => (i.onerror = () => i.remove()));
+  const paths = [...new Set(imgs.map(i => i.dataset.thumb))];
+  for (let i = 0; i < paths.length; i += 100) {
+    const { data } = await sb.storage.from('library').createSignedUrls(paths.slice(i, i + 100), 3600);
+    const map = Object.fromEntries((data || []).filter(x => x.signedUrl).map(x => [x.path, x.signedUrl]));
+    imgs.forEach(img => { const u = map[img.dataset.thumb]; if (u) img.src = u; else if (paths.slice(i, i + 100).includes(img.dataset.thumb)) img.remove(); });
+  }
+}
+$('#results').onclick = e => {
+  const more = e.target.closest('[data-more]');
+  if (more) { more.closest('.result').querySelectorAll('.extra').forEach(x => x.classList.remove('hidden')); more.parentElement.remove(); return; }
+  const hit = e.target.closest('.hit');
+  if (hit) openViewer(hit.dataset.doc, Number(hit.dataset.loc));
+};
+
+/* =====================================================================
+   VIEWER: opens the file at the exact page / slide / second
+   ===================================================================== */
+const V = {};
+async function fileUrl(doc) {
+  if (doc.backend === 'r2') { const { data, error } = await sb.rpc('r2_url', { p_path: doc.storage_path, p_method: 'GET' }); if (error) throw error; return data; }
+  const { data, error } = await sb.storage.from('library').createSignedUrl(doc.storage_path, 3600);
+  if (error) throw error;
+  return data.signedUrl;
+}
+async function openViewer(docId, loc) {
+  let doc = S.docs.find(d => d.id === docId);
+  if (!doc) { const r = await sb.from('documents').select('*').eq('id', docId).single(); doc = r.data; }
+  if (!doc) return toast('File not found');
+  Object.keys(V).forEach(k => delete V[k]);
+  V.doc = doc; V.loc = loc; V.re = termRegex(S.lastTerms);
+  $('#viewer').classList.remove('hidden');
+  $('#v-title').textContent = doc.title;
+  $('#v-loc').textContent = 'Loading…';
+  $('#v-main').innerHTML = '<div style="color:#fff;padding:30px">Loading…</div>';
+  $('#v-text').innerHTML = ''; $('#v-trans').classList.add('hidden');
+  $('#v-nav').classList.toggle('hidden', isMedia(doc.kind) || doc.kind === 'image');
+  try {
+    const { data: chunks } = await sb.from('chunks').select('loc,label,content').eq('doc_id', doc.id).order('loc').limit(5000);
+    V.chunks = (chunks || []).map(c => ({ ...c, loc: Number(c.loc) }));
+    V.url = doc.storage_path ? await fileUrl(doc) : doc.url;
+    const open = $('#v-open');
+    open.href = doc.kind === 'pptx' || doc.kind === 'docx'
+      ? 'https://view.officeapps.live.com/op/view.aspx?src=' + encodeURIComponent(V.url) : V.url;
+    open.textContent = doc.kind === 'pptx' || doc.kind === 'docx' ? 'Open in Office viewer ↗' : 'Open original ↗';
+
+    if (doc.kind === 'pdf') {
+      V.pdf = await pdfjsLib.getDocument({ url: V.url, ...PDF_OPTS }).promise;
+      V.total = V.pdf.numPages;
+    } else if (doc.kind === 'pptx') {
+      const buf = await (await fetch(V.url)).arrayBuffer();
+      V.zip = await JSZip.loadAsync(buf);
+      V.slides = await pptxSlidePaths(V.zip);
+      V.total = V.slides.length;
+    } else if (doc.kind === 'docx') {
+      V.total = Math.max(1, V.chunks.length);
+    } else if (doc.kind === 'image') {
+      V.total = 1;
+      $('#v-main').innerHTML = `<img class="full" src="${esc(V.url)}" alt="">`;
+      $('#v-loc').textContent = 'Image';
+      showSideText();
+      return;
+    } else if (isMedia(doc.kind)) {
+      return openMedia(loc);
+    }
+    $('#v-total').textContent = '/ ' + V.total;
+    goTo(loc || 1);
+  } catch (err) {
+    $('#v-main').innerHTML = `<div style="color:#fff;padding:30px">Could not open this file: ${esc(err.message)}</div>`;
+  }
+}
+function closeViewer() {
+  $('#viewer').classList.add('hidden');
+  $('#v-main').innerHTML = '';
+  (V.objectUrls || []).forEach(u => URL.revokeObjectURL(u));
+}
+$('#v-close').onclick = closeViewer;
+document.addEventListener('keydown', e => {
+  if ($('#viewer').classList.contains('hidden') || e.target.matches('input,textarea')) return;
+  if (e.key === 'Escape') closeViewer();
+  if (!isMedia(V.doc?.kind)) { if (e.key === 'ArrowRight') goTo(V.loc + 1); if (e.key === 'ArrowLeft') goTo(V.loc - 1); }
+});
+$('#v-prev').onclick = () => goTo(V.loc - 1);
+$('#v-next').onclick = () => goTo(V.loc + 1);
+$('#v-num').onchange = e => goTo(Number(e.target.value));
+
+async function goTo(n) {
+  if (!V.doc || isMedia(V.doc.kind)) return;
+  n = Math.min(Math.max(1, Math.round(n) || 1), V.total || 1);
+  V.loc = n;
+  $('#v-num').value = n;
+  $('#v-loc').textContent = locLabel(V.doc.kind, n);
+  $('#v-trans').classList.add('hidden');
+  showSideText();
+  const main = $('#v-main');
+  if (V.doc.kind === 'pdf') {
+    const token = (V.renderToken = (V.renderToken || 0) + 1);
+    const page = await V.pdf.getPage(n);
+    if (token !== V.renderToken) return;
+    const base = page.getViewport({ scale: 1 });
+    const cssW = Math.min(main.clientWidth - 20, 1100);
+    const dpr = window.devicePixelRatio || 1;
+    const vp = page.getViewport({ scale: (cssW / base.width) * dpr });
+    const canvas = document.createElement('canvas');
+    canvas.width = vp.width; canvas.height = vp.height; canvas.style.width = cssW + 'px';
+    main.innerHTML = ''; main.appendChild(canvas); main.scrollTop = 0;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  } else if (V.doc.kind === 'pptx') {
+    main.innerHTML = await renderSlideHtml(n);
+    main.scrollTop = 0;
+  } else if (V.doc.kind === 'docx') {
+    const c = V.chunks[n - 1];
+    main.innerHTML = `<div class="page-text" dir="auto">${highlight(c ? c.content : '', V.re)}</div>`;
+  }
+}
+function currentChunk() {
+  if (!V.chunks) return null;
+  if (V.doc.kind === 'docx') return V.chunks[V.loc - 1];
+  if (V.doc.kind === 'image') return V.chunks[0];
+  return V.chunks.find(c => c.loc === V.loc);
+}
+function showSideText() {
+  const c = currentChunk();
+  $('#v-text').innerHTML = c ? highlight(c.content, V.re) : '<span class="muted">No text was found here.</span>';
+  const m = $('#v-text').querySelector('mark'); if (m) m.scrollIntoView({ block: 'center' });
+}
+
+/* --- PowerPoint helpers --- */
+const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+function xmlAttr(tag, name) { const m = new RegExp('\\s' + name + '="([^"]*)"').exec(tag); return m ? m[1] : null; }
+function resolvePath(fromFile, target) {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts = fromFile.split('/'); parts.pop();
+  for (const seg of target.split('/')) { if (seg === '..') parts.pop(); else if (seg !== '.') parts.push(seg); }
+  return parts.join('/');
+}
+async function readRels(zip, file) {
+  const relPath = file.replace(/([^/]+)$/, '_rels/$1.rels');
+  const f = zip.file(relPath); if (!f) return [];
+  const xml = await f.async('string');
+  return [...xml.matchAll(/<Relationship\b[^>]*>/g)].map(m => ({
+    id: xmlAttr(m[0], 'Id'), type: xmlAttr(m[0], 'Type') || '', target: xmlAttr(m[0], 'Target') || '', external: /TargetMode="External"/.test(m[0]),
+  }));
+}
+async function pptxSlidePaths(zip) {
+  try {
+    const pres = await zip.file('ppt/presentation.xml').async('string');
+    const rels = await readRels(zip, 'ppt/presentation.xml');
+    const map = Object.fromEntries(rels.map(r => [r.id, r.target]));
+    const paths = [...pres.matchAll(/<p:sldId\b[^>]*>/g)].map(m => map[xmlAttr(m[0], 'r:id')]).filter(Boolean)
+      .map(t => resolvePath('ppt/presentation.xml', t)).filter(p => zip.file(p));
+    if (paths.length) return paths;
+  } catch (e) { console.warn(e); }
+  const num = s => Number((s.match(/(\d+)\.xml$/) || [])[1] || 0);
+  return Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => num(a) - num(b));
+}
+function xmlParagraphs(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  return [...doc.getElementsByTagNameNS(NS_A, 'p')]
+    .map(p => [...p.getElementsByTagNameNS(NS_A, 't')].map(t => t.textContent).join('').trim()).filter(Boolean);
+}
+async function readSlide(zip, path) {
+  const xml = await zip.file(path).async('string');
+  const paras = xmlParagraphs(xml);
+  const rels = await readRels(zip, path);
+  let notes = [];
+  const nRel = rels.find(r => /\/notesSlide$/.test(r.type));
+  if (nRel) {
+    const np = resolvePath(path, nRel.target);
+    if (zip.file(np)) notes = xmlParagraphs(await zip.file(np).async('string')).filter(t => !/^\d+$/.test(t));
+  }
+  const images = rels.filter(r => /\/image$/.test(r.type) && !r.external).map(r => resolvePath(path, r.target)).filter(p => zip.file(p));
+  return { paras, notes, images };
+}
+async function renderSlideHtml(n) {
+  const s = await readSlide(V.zip, V.slides[n - 1]);
+  V.objectUrls = V.objectUrls || [];
+  const imgs = [];
+  for (const p of s.images) {
+    if (!/\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(p)) continue;
+    let blob = await V.zip.file(p).async('blob');
+    if (/\.svg$/i.test(p)) blob = new Blob([blob], { type: 'image/svg+xml' });
+    const u = URL.createObjectURL(blob); V.objectUrls.push(u); imgs.push(u);
+  }
+  const [title, ...rest] = s.paras;
+  return `<div class="slide" dir="auto">
+    <div class="muted" style="font-size:13px">Slide ${n}</div>
+    <h2>${highlight(title || '', V.re)}</h2>
+    ${rest.map(t => `<p>${highlight(t, V.re)}</p>`).join('')}
+    ${imgs.length ? `<div class="imgs">${imgs.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}
+    ${s.notes.length ? `<div class="notes"><b>Speaker notes:</b><br>${s.notes.map(t => highlight(t, V.re)).join('<br>')}</div>` : ''}
+  </div>
+  <div style="color:#ddd;font-size:13px;max-width:900px;text-align:center">This is a text preview of the slide. Use "Open in Office viewer" for the original design.</div>`;
+}
+
+/* --- video / audio / YouTube --- */
+function openMedia(t) {
+  const d = V.doc, main = $('#v-main');
+  if (d.kind === 'youtube') {
+    V.ytId = youtubeId(d.url);
+    main.innerHTML = `<iframe id="yt-frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#v-open').href = `https://www.youtube.com/watch?v=${V.ytId}&t=${Math.floor(t || 0)}s`;
+  } else {
+    main.innerHTML = d.kind === 'video'
+      ? `<video id="media" controls playsinline preload="metadata" src="${esc(V.url)}"></video>`
+      : `<audio id="media" controls preload="metadata" src="${esc(V.url)}"></audio>`;
+    $('#media').addEventListener('timeupdate', e => markLine(e.target.currentTime));
+  }
+  $('#v-text').innerHTML = V.chunks.length
+    ? V.chunks.map((c, i) => `<div class="tline" data-i="${i}" data-t="${c.loc}" dir="auto"><b>${fmtTime(c.loc)}</b><span>${highlight(c.content, V.re)}</span></div>`).join('')
+    : '<span class="muted">No transcript.</span>';
+  seek(t || 0);
+}
+function seek(t) {
+  V.loc = t;
+  $('#v-loc').textContent = 'at ' + fmtTime(t);
+  if (V.doc.kind === 'youtube') {
+    $('#yt-frame').src = `https://www.youtube.com/embed/${V.ytId}?start=${Math.floor(t)}&autoplay=1&rel=0&playsinline=1`;
+  } else {
+    const m = $('#media');
+    const go = () => { m.currentTime = t; m.play().catch(() => {}); };
+    m.readyState >= 1 ? go() : m.addEventListener('loadedmetadata', go, { once: true });
+  }
+  markLine(t, true);
+}
+function markLine(t, scroll) {
+  let idx = -1;
+  V.chunks.forEach((c, i) => { if (c.loc <= t + 0.5) idx = i; });
+  $$('.tline').forEach(el => el.classList.toggle('active', Number(el.dataset.i) === idx));
+  const a = $('.tline.active'); if (a && scroll) a.scrollIntoView({ block: 'center' });
+  V.mediaIdx = idx;
+}
+$('#v-text').onclick = e => { const l = e.target.closest('.tline'); if (l) seek(Number(l.dataset.t)); };
+
+/* --- translate + ask about this --- */
+function currentText() {
+  if (isMedia(V.doc?.kind)) {
+    const i = Math.max(0, V.mediaIdx ?? 0);
+    return V.chunks.slice(i, i + 6).map(c => `[${fmtTime(c.loc)}] ${c.content}`).join('\n');
+  }
+  const c = currentChunk(); return c ? c.content : '';
+}
+$$('[data-tr]').forEach(b => b.onclick = async () => {
+  const text = currentText();
+  if (!text.trim()) return toast('No text here to translate');
+  const box = $('#v-trans'); box.classList.remove('hidden'); box.textContent = 'Translating…';
+  try { const r = await ai('translate', { text: text.slice(0, 8000), target: b.dataset.tr }); box.textContent = r.text; }
+  catch (err) { box.textContent = 'Error: ' + err.message; }
+});
+$('#v-ask').onclick = () => {
+  const text = currentText(); if (!text.trim()) return toast('No text here');
+  const label = isMedia(V.doc.kind) ? fmtTime(V.chunks[Math.max(0, V.mediaIdx ?? 0)]?.loc || 0) : locLabel(V.doc.kind, V.loc);
+  const loc = isMedia(V.doc.kind) ? (V.chunks[Math.max(0, V.mediaIdx ?? 0)]?.loc || 0) : V.loc;
+  S.pinned = { doc_id: V.doc.id, title: V.doc.title, kind: V.doc.kind, loc, label, content: text };
+  closeViewer(); switchTab('ai'); renderPinned();
+  $('#chat-input').value = 'Explain this simply and list the key points.';
+  $('#chat-input').focus();
+};
+
+/* =====================================================================
+   CLOSED AI CHAT
+   ===================================================================== */
+function renderPinned() {
+  const p = $('#pinned');
+  if (!S.pinned) { p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  p.innerHTML = `📌 Using: <b dir="auto">${esc(S.pinned.title)}</b> · ${esc(S.pinned.label)} <button class="link" id="unpin">remove</button>`;
+  $('#unpin').onclick = () => { S.pinned = null; renderPinned(); };
+}
+function mdToHtml(md) {
+  const lines = esc(md).split('\n'); let html = '', list = null;
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const ul = line.match(/^\s*[-*•]\s+(.*)/), ol = line.match(/^\s*\d+[.)]\s+(.*)/), h = line.match(/^#{1,4}\s+(.*)/);
+    if (ul || ol) {
+      const t = ul ? 'ul' : 'ol';
+      if (list !== t) { if (list) html += `</${list}>`; html += `<${t}>`; list = t; }
+      html += `<li>${inline((ul || ol)[1])}</li>`; continue;
+    }
+    if (list) { html += `</${list}>`; list = null; }
+    if (h) html += `<h4>${inline(h[1])}</h4>`;
+    else if (line.trim()) html += `<p>${inline(line)}</p>`;
+  }
+  if (list) html += `</${list}>`;
+  return html.replace(/\[(\d+(?:\s*[,،]\s*\d+)*)\]/g, (_, nums) => nums.split(/\s*[,،]\s*/).map(n => `<a class="cite" data-n="${n}">${n}</a>`).join(''));
+}
+function addMsg(role, html) {
+  const d = document.createElement('div');
+  d.className = 'msg-b ' + role; d.dir = 'auto'; d.innerHTML = html;
+  $('#chat').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  return d;
+}
+$('#chat-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chat-form').requestSubmit(); } });
+$('#chat-form').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#chat-input').value.trim(); if (!q || !S.lib) return;
+  $('#chat-input').value = '';
+  addMsg('user', esc(q));
+  const bot = addMsg('bot', '<span class="thinking">Searching your library…</span>');
+  try {
+    const prevUser = S.chat.filter(m => m.role === 'user').slice(-1).map(m => m.text).join(' ');
+    let terms = await expandTerms(q);
+    let rows = await searchRows(terms, 150);
+    if (rows.length < 3 && prevUser) {
+      terms = [...new Set([...terms, ...(await expandTerms(prevUser))])];
+      rows = await searchRows(terms, 150);
+    }
+    const re = termRegex(terms);
+    rows.sort((a, b) => b.score - a.score);
+    const perDoc = {}, picked = [];
+    for (const r of rows) {
+      if (picked.length >= 10) break;
+      perDoc[r.doc_id] = (perDoc[r.doc_id] || 0) + 1;
+      if (perDoc[r.doc_id] <= 4) picked.push(r);
+    }
+    if (S.pinned) picked.unshift({ ...S.pinned, score: 99 });
+    if (!picked.length) {
+      const msg = /[؀-ۿ]/.test(q)
+        ? 'لم أجد أي شيء عن هذا الموضوع في هذه المكتبة. جرّب كلمات أخرى أو ارفع ملفات عنه.'
+        : "I couldn't find anything about this in this library. Try different words, or upload material on it.";
+      bot.innerHTML = esc(msg);
+      S.chat.push({ role: 'user', text: q }, { role: 'assistant', text: msg });
+      return;
+    }
+    const sources = picked.map((r, i) => ({
+      n: i + 1, doc_id: r.doc_id, loc: Number(r.loc), title: r.title, kind: r.kind,
+      label: r.label || locLabel(r.kind, r.loc), text: trimAround(r.content, re, 1800),
+    }));
+    bot.innerHTML = `<span class="thinking">Reading ${sources.length} passages from your files…</span>`;
+    const res = await ai('chat', {
+      question: q,
+      sources: sources.map(s => ({ n: s.n, label: `${s.title} | ${s.label}`, text: s.text })),
+      history: S.chat.slice(-6).map(m => ({ role: m.role, text: m.text.slice(0, 1500) })),
+    }, w => { bot.innerHTML = `<span class="thinking">Free AI limit reached, waiting ${Math.round(w / 1000)}s…</span>`; });
+    const cited = new Set([...(res.text || '').matchAll(/\[(\d+(?:\s*[,،]\s*\d+)*)\]/g)].flatMap(m => m[1].split(/\s*[,،]\s*/).map(Number)));
+    const shown = cited.size ? sources.filter(s => cited.has(s.n)) : sources;
+    bot.innerHTML = mdToHtml(res.text || '') +
+      `<div class="sources"><b>Sources</b>${shown.map(s => `<div data-n="${s.n}" dir="auto"><span class="cite">${s.n}</span> ${esc(s.title)}: ${esc(s.label)}</div>`).join('')}</div>`;
+    bot._sources = sources;
+    S.chat.push({ role: 'user', text: q }, { role: 'assistant', text: res.text || '' });
+  } catch (err) {
+    bot.innerHTML = `<span style="color:var(--danger)">Error: ${esc(err.message)}</span>`;
+  }
+};
+$('#chat').onclick = e => {
+  const c = e.target.closest('[data-n]'); if (!c) return;
+  const bubble = c.closest('.msg-b'); const s = bubble?._sources?.find(x => x.n === Number(c.dataset.n));
+  if (s) openViewer(s.doc_id, s.loc);
+};
+
+/* =====================================================================
+   UPLOAD + PROCESSING
+   ===================================================================== */
+function log(msg, cls = '') {
+  const d = document.createElement('div'); d.className = cls; d.textContent = msg;
+  $('#upload-log').prepend(d); return d;
+}
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFiles([...e.dataTransfer.files]));
+$('#file-input').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+
+function chosenSubject() {
+  const s = $('#up-new-subject').value.trim() || $('#up-subject').value || 'General';
+  localStorage.setItem('mv_lastSubject', s);
+  return s;
+}
+let busy = false;
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+async function handleFiles(files) {
+  if (!S.lib?.mine) return toast('You can only upload to your own library');
+  const subject = chosenSubject();
+  busy = true;
+  for (const f of files) {
+    try { await processFile(f, subject); }
+    catch (err) { log(`✗ ${f.name}: ${err.message}`, 'err'); }
+  }
+  busy = false;
+  $('#up-new-subject').value = '';
+  await loadDocs();
+}
+
+async function createDoc(fields) {
+  const { data, error } = await sb.from('documents').insert({ owner: S.user.id, status: 'processing', ...fields }).select().single();
+  if (error) throw error;
+  return data;
+}
+// Saves searchable text as it is found, so search works while a big file is still processing.
+function makeSaver(doc) {
+  let n = 0, buf = [], saving = Promise.resolve();
+  const flush = () => {
+    const rows = buf.splice(0).filter(c => c.content && c.content.trim()).map(c => ({
+      doc_id: doc.id, owner: S.user.id, subject: doc.subject, loc: c.loc, label: c.label, content: c.content.normalize('NFKC').trim(),
+    }));
+    if (!rows.length) return saving;
+    saving = saving.then(async () => {
+      for (let i = 0; i < rows.length; i += 100) {
+        const { error } = await sb.from('chunks').insert(rows.slice(i, i + 100));
+        if (error) throw error;
+      }
+      n += rows.length;
+      await sb.from('documents').update({ units: n }).eq('id', doc.id);
+    });
+    return saving;
+  };
+  return {
+    add(chunks) { buf.push(...chunks); return buf.length >= 15 ? flush() : saving; },
+    flush,
+    async done() { await flush(); await saving; await sb.from('documents').update({ status: 'ready', units: n }).eq('id', doc.id); return n; },
+  };
+}
+async function saveChunks(doc, chunks) { const sv = makeSaver(doc); await sv.add(chunks); return sv.done(); }
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
+}
+function canvasBlob(c, q = 0.72) { return new Promise(r => c.toBlob(r, 'image/jpeg', q)); }
+async function putThumb(doc, loc, blob) {
+  if (!blob) return;
+  await sb.storage.from('library').upload(`${S.user.id}/${doc.id}/t/${loc}.jpg`, blob, { contentType: 'image/jpeg', upsert: true });
+}
+async function imageThumb(blob, w = 320) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const sc = Math.min(1, w / bmp.width);
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    return canvasBlob(c);
+  } catch { return null; }
+}
+let storageCache = null;
+async function storageInfo() {
+  if (storageCache) return storageCache;
+  const { data, error } = await sb.rpc('storage_info');
+  storageCache = error ? { r2: false, is_admin: false } : data;
+  return storageCache;
+}
+
+async function processFile(file, subject) {
+  const kind = kindOf(file);
+  if (!kind) throw new Error('This file type is not supported. Use PDF, .pptx, .docx, images, video or audio. (Old .ppt/.doc: save as .pptx/.docx first.)');
+  const line = log(`⏳ ${file.name}: preparing…`);
+  const set = t => (line.textContent = `⏳ ${file.name}: ${t}`);
+  const id = crypto.randomUUID();
+  const mime = file.type || guessMime(file.name);
+  const ext = (extOf(file.name) || 'bin').replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin';
+  const path = `${S.user.id}/${id}/file.${ext}`;
+  const MB = 1024 * 1024;
+  const st = await storageInfo();
+  let backend = 'supabase';
+  if (st.r2) {
+    if (file.size > R2_MAX_MB * MB) throw new Error('Files can be up to about 5 GB each.');
+    const { data: url, error } = await sb.rpc('r2_url', { p_path: path, p_method: 'PUT' });
+    if (error) throw error;
+    await putWithProgress(url, file, mime, pc => set(`uploading ${pc}%…`));
+    backend = 'r2';
+  } else {
+    if (file.size > SUPA_MAX_MB * MB) throw new Error(`This file is bigger than ${SUPA_MAX_MB} MB. To upload big files (several GB), switch on "Big storage" in ⚙︎ Settings.`);
+    set('uploading…');
+    const up = await sb.storage.from('library').upload(path, file, { contentType: mime, upsert: false });
+    if (up.error) throw up.error;
+  }
+  const doc = await createDoc({ id, title: file.name.replace(/\.[^.]+$/, ''), subject, kind, storage_path: path, mime, backend,
+                                has_thumbs: kind === 'pdf' || kind === 'pptx' || kind === 'image' });
+  S.docs.unshift(doc); renderDocs();
+  const saver = makeSaver(doc);
+  let note = '';
+  try {
+    if (kind === 'pdf') await extractPdf(file, set, doc, saver);
+    else if (kind === 'pptx') await extractPptx(file, set, doc, saver);
+    else if (kind === 'docx') await saver.add(await extractDocx(file));
+    else if (kind === 'image') await extractImage(file, set, doc, saver);
+    else {
+      try { await saver.add(await transcribeMedia(file, mime, kind, set)); }
+      catch (e) { note = e.message; }
+    }
+    const n = await saver.done();
+    line.className = note ? 'err' : 'ok';
+    line.textContent = note ? `✓ ${file.name}: saved and playable, but no transcript: ${note}`
+      : `✓ ${file.name}: ready (${n} searchable ${isMedia(kind) ? 'lines' : (KINDS[kind].unit.toLowerCase() + 's')})`;
+  } catch (err) {
+    try { await saver.done(); } catch { /* ignore */ }
+    await sb.from('documents').update({ status: 'error' }).eq('id', doc.id);
+    line.className = 'err'; line.textContent = `✗ ${file.name}: ${err.message}`;
+  }
+}
+
+/* --- PDF: real page numbers, page pictures, AI reads scanned / handwritten pages. 3 pages at a time. --- */
+async function extractPdf(file, set, doc, saver) {
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), ...PDF_OPTS }).promise;
+  const forceAll = $('#opt-ocr-all').checked;
+  const N = pdf.numPages; let done = 0, aiPages = 0;
+  const pages = Array.from({ length: N }, (_, i) => i + 1);
+  await pool(pages, 3, async p => {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    let text = tc.items.map(i => (i.str || '') + (i.hasEOL ? '\n' : ' ')).join('').normalize('NFKC').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+    try { await putThumb(doc, p, await renderPageBlob(page, 320)); } catch (e) { console.warn('thumb', p, e); }
+    if (forceAll || text.replace(/\s/g, '').length < 20) {
+      aiPages++;
+      try {
+        const img = await renderPageJpeg(page);
+        const r = await ai('ocr', { image: img, mime: 'image/jpeg' }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+        text = forceAll ? (r.text || text) : (text + '\n' + (r.text || '')).trim();
+      } catch (e) { console.warn('OCR failed page', p, e); }
+    }
+    if (text) await saver.add([{ loc: p, label: `Page ${p}`, content: text }]);
+    done++;
+    set(`processing page ${done}/${N}${aiPages ? ` (AI reading ${aiPages} scanned pages)` : ''}… already searchable`);
+    page.cleanup();
+  });
+}
+async function renderPageBlob(page, w) {
+  const base = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: w / base.width });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  return canvasBlob(c);
+}
+async function renderPageJpeg(page) {
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(2.2, 1600 / Math.max(base.width, base.height));
+  const vp = page.getViewport({ scale });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+}
+
+/* --- PowerPoint: real slide numbers, speaker notes, slide picture (+ optional AI reading of pictures) --- */
+async function extractPptx(file, set, doc, saver) {
+  const zip = await JSZip.loadAsync(file);
+  const paths = await pptxSlidePaths(zip);
+  const ocr = $('#opt-ocr-slides').checked;
+  let done = 0;
+  await pool(paths.map((p, i) => [p, i + 1]), 3, async ([path, n]) => {
+    const s = await readSlide(zip, path);
+    let text = s.paras.join('\n');
+    if (s.notes.length) text += '\nNotes: ' + s.notes.join(' ');
+    const pics = [];
+    for (const p of s.images.filter(x => /\.(png|jpe?g|webp|gif)$/i.test(x))) pics.push({ p, blob: await zip.file(p).async('blob') });
+    pics.sort((a, b) => b.blob.size - a.blob.size);
+    if (pics.length) { try { await putThumb(doc, n, await imageThumb(pics[0].blob)); } catch (e) { console.warn(e); } }
+    if (ocr) {
+      for (const { blob } of pics.slice(0, 3)) {
+        if (blob.size < 15000) continue;
+        try {
+          const r = await ai('ocr', { image: await shrinkImage(blob), mime: 'image/jpeg' }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+          if (r.text) text += '\n[Picture] ' + r.text;
+        } catch (e) { console.warn(e); }
+      }
+    }
+    await saver.add([{ loc: n, label: `Slide ${n}`, content: text || '(no text on this slide)' }]);
+    done++; set(`processing slide ${done}/${paths.length}… already searchable`);
+  });
+}
+
+/* --- Word --- */
+async function extractDocx(file) {
+  const zip = await JSZip.loadAsync(file);
+  const xml = await zip.file('word/document.xml').async('string');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const paras = [...doc.getElementsByTagNameNS(W, 'p')].map(p => [...p.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('')).filter(t => t.trim());
+  const out = []; let buf = '';
+  for (const p of paras) {
+    if (buf.length + p.length > 1500 && buf) { out.push(buf); buf = ''; }
+    buf += (buf ? '\n' : '') + p;
+  }
+  if (buf) out.push(buf);
+  return out.map((t, i) => ({ loc: i + 1, label: `Part ${i + 1}`, content: t }));
+}
+
+/* --- Photos / handwritten notes --- */
+async function shrinkImage(blob, max = 1800) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  } catch { return blobToBase64(blob); }
+}
+async function extractImage(file, set, doc, saver) {
+  set('AI is reading the picture…');
+  try { await putThumb(doc, 1, await imageThumb(file)); } catch (e) { console.warn(e); }
+  let b64, mime = 'image/jpeg';
+  try { await createImageBitmap(file); b64 = await shrinkImage(file); }
+  catch { b64 = await blobToBase64(file); mime = file.type || guessMime(file.name); }
+  const r = await ai('ocr', { image: b64, mime }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+  await saver.add([{ loc: 1, label: 'Image', content: r.text || '' }]);
+}
+
+/* --- Video / audio: AI transcription with timestamps (up to 2 GB) --- */
+function mediaDuration(file) {
+  return new Promise(res => {
+    const el = document.createElement(file.type.startsWith('audio') ? 'audio' : 'video');
+    const u = URL.createObjectURL(file);
+    const done = d => { URL.revokeObjectURL(u); res(isFinite(d) ? d : 0); };
+    el.preload = 'metadata'; el.onloadedmetadata = () => done(el.duration); el.onerror = () => done(0);
+    setTimeout(() => done(0), 15000);
+    el.src = u;
+  });
+}
+function putWithProgress(url, file, mime, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    x.setRequestHeader('Content-Type', mime);
+    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    x.onload = () => (x.status < 300 ? resolve() : reject(new Error(`Upload failed (${x.status}). Re-save the Big storage keys in ⚙︎ Settings.`)));
+    x.onerror = () => reject(new Error('Upload was interrupted. Check your internet connection and try again.'));
+    x.send(file);
+  });
+}
+const INLINE_MEDIA_MB = 14;
+async function transcribeMedia(file, mime, kind, set) {
+  const MB = 1024 * 1024;
+  if (file.size <= INLINE_MEDIA_MB * MB) {
+    set('AI is transcribing…');
+    const data = await blobToBase64(file);
+    const r = await ai('transcribe_inline', { mime, data, kind }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+    const segs = (r.segments || []).filter(x => x && x.text).map(x => ({ t: Number(x.t) || 0, text: String(x.text) })).sort((a, b) => a.t - b.t);
+    return segs.map(x => ({ loc: Math.round(x.t), label: fmtTime(x.t), content: x.text }));
+  }
+  if (file.size > AI_MEDIA_MAX_MB * MB) throw new Error('the AI can transcribe files up to 2 GB.');
+  const dur = await mediaDuration(file);
+  set('preparing AI transcript…');
+  const { data: url, error } = await sb.rpc('ai_upload_start', { p_size: file.size, p_mime: mime, p_origin: location.origin });
+  if (error) throw new Error(/AI_KEY_MISSING/.test(error.message) ? 'the AI key is not set (⚙︎ Settings).' : error.message);
+  const CH = 16 * MB; let info = null;
+  for (let off = 0; off < file.size; off += CH) {
+    const len = Math.min(CH, file.size - off), last = off + len >= file.size;
+    set(`sending to AI for transcript ${Math.round((off / file.size) * 100)}%…`);
+    let r;
+    try {
+      r = await fetch(url, { method: 'POST', headers: { 'X-Goog-Upload-Command': last ? 'upload, finalize' : 'upload', 'X-Goog-Upload-Offset': String(off) }, body: file.slice(off, off + len) });
+    } catch { throw new Error('this browser could not send the video to the AI. For a transcript, use a public YouTube link.'); }
+    if (!r.ok) throw new Error('sending to the AI failed (' + r.status + ').');
+    if (last) info = (await r.json()).file;
+  }
+  if (!info?.name) throw new Error('sending to the AI failed.');
+  let state = info.state, uri = info.uri, tries = 0;
+  while (state !== 'ACTIVE') {
+    if (state === 'FAILED') throw new Error('the AI could not read this video.');
+    if (++tries > 120) throw new Error('the AI took too long to prepare the video.');
+    set('AI is preparing the video…'); await sleep(5000);
+    const { data: f } = await sb.rpc('ai_file', { p_name: info.name });
+    try { const j = JSON.parse(f.text); state = j.state; uri = j.uri || uri; } catch { /* keep waiting */ }
+  }
+  const out = await transcribeAll({ uri, mime, kind }, dur, set);
+  sb.rpc('ai_file', { p_name: info.name, p_delete: true }).then(() => {}, () => {});
+  return out;
+}
+async function transcribeAll(src, dur, set) {
+  const STEP = 300, out = [];
+  const total = dur ? Math.ceil(dur / STEP) : 1;
+  for (let i = 0; i < total; i++) {
+    const start = i * STEP, end = dur ? Math.min(dur, start + STEP) : null;
+    set(`AI transcribing ${fmtTime(start)}${end ? '–' + fmtTime(end) : ''} (part ${i + 1}/${total})…`);
+    const r = await ai('transcribe', { ...src, start: dur ? start : null, end }, w => set(`free AI limit, waiting ${Math.round(w / 1000)}s…`));
+    let segs = (r.segments || []).filter(s => s && s.text).map(s => ({ t: Number(s.t) || 0, text: String(s.text) }));
+    if (start > 0 && segs.length && Math.max(...segs.map(s => s.t)) < start - 5) segs = segs.map(s => ({ ...s, t: s.t + start }));
+    out.push(...segs);
+  }
+  out.sort((a, b) => a.t - b.t);
+  return out.map(s => ({ loc: Math.round(s.t), label: fmtTime(s.t), content: s.text }));
+}
+
+/* --- YouTube --- */
+$('#yt-add').onclick = async () => {
+  const url = $('#yt-url').value.trim(), id = youtubeId(url), min = Number($('#yt-min').value);
+  if (!id) return toast('Paste a valid YouTube link');
+  if (!min) return toast('Enter the video length in minutes');
+  const subject = chosenSubject();
+  const title = $('#yt-title').value.trim() || 'YouTube lecture ' + id;
+  const line = log(`⏳ ${title}: starting…`);
+  const set = t => (line.textContent = `⏳ ${title}: ${t}`);
+  busy = true;
+  let doc;
+  try {
+    doc = await createDoc({ title, subject, kind: 'youtube', url: `https://www.youtube.com/watch?v=${id}`, mime: 'video/youtube' });
+    const chunks = await transcribeAll({ uri: `https://www.youtube.com/watch?v=${id}`, mime: null, kind: 'youtube' }, min * 60, set);
+    const n = await saveChunks(doc, chunks);
+    line.className = 'ok'; line.textContent = `✓ ${title}: ready (${n} lines)`;
+    $('#yt-url').value = ''; $('#yt-title').value = ''; $('#yt-min').value = '';
+  } catch (err) {
+    if (doc) await sb.from('documents').update({ status: 'error' }).eq('id', doc.id);
+    line.className = 'err'; line.textContent = `✗ ${title}: ${err.message}`;
+  }
+  busy = false;
+  await loadDocs();
+};
+
+/* =====================================================================
+   SETTINGS / SHARING
+   ===================================================================== */
+$('#settings-btn').onclick = openSettings;
+$('#settings-close').onclick = () => $('#settings').classList.add('hidden');
+$('#settings').onclick = e => { if (e.target.id === 'settings') $('#settings').classList.add('hidden'); };
+
+async function openSettings() {
+  const own = S.libs.find(l => l.mine);
+  const joined = S.libs.filter(l => !l.mine);
+  const body = $('#settings-body');
+  body.innerHTML = `
+    <div class="set-sec"><div class="muted">Signed in as</div><b>${S.isAnon ? 'Guest (shared-library viewer)' : esc(S.user.email)}</b></div>
+    ${S.isAnon ? '' : `<div class="set-sec" id="ai-sec"><label class="label">Google AI key</label><div class="muted" style="font-size:14px">Checking…</div></div>`}
+    ${own ? `<div class="set-sec"><label class="label">People who opened your library with your code</label><div id="viewers" class="muted" style="font-size:14px">Loading…</div></div>` : ''}
+    ${S.isAnon ? '' : `<div class="set-sec hidden" id="storage-sec"></div>`}
+    ${own ? `
+    <div class="set-sec">
+      <label class="label">Your library name</label>
+      <div class="row"><input id="lib-name" value="${esc(own.name)}" dir="auto"><button class="btn" id="save-name">Save</button></div>
+    </div>
+    <div class="set-sec">
+      <label class="label">Share your library</label>
+      <p style="margin:0 0 8px;font-size:14px">Give this code to anyone. They open the website, type the code and can <b>search, open files and use the AI</b>. They <b>cannot</b> add or delete anything.</p>
+      <div class="row wrap"><span class="code-big" id="share-code">${esc(own.share_code)}</span>
+        <button class="btn" id="copy-code">Copy code</button><button class="btn" id="copy-link">Copy link</button></div>
+      <button class="link" id="new-code" style="margin-top:10px">Make a new code (removes access from everyone who has the old one)</button>
+    </div>` : ''}
+    <div class="set-sec">
+      <label class="label">Open another shared library</label>
+      <div class="row"><input id="join-code" placeholder="Library code"><button class="btn" id="join-btn">Add</button></div>
+      ${joined.length ? `<div style="margin-top:10px">${joined.map(l => `<div class="row" style="justify-content:space-between;padding:4px 0"><span>👥 ${esc(l.name)}</span><button class="btn small danger" data-leave="${l.owner}">Leave</button></div>`).join('')}</div>` : ''}
+    </div>
+    <div class="set-sec"><button class="btn danger" id="signout">Sign out</button></div>`;
+  $('#settings').classList.remove('hidden');
+  if (!S.isAnon) { renderAiKeySection(); renderStorageSection(); }
+  if (own) renderViewers();
+
+  if (own) {
+    $('#save-name').onclick = async () => {
+      const name = $('#lib-name').value.trim(); if (!name) return;
+      const { error } = await sb.from('libraries').update({ name }).eq('owner', own.owner);
+      if (error) return toast(error.message);
+      await loadLibs(); $('#lib-select').value = S.lib.owner; toast('Saved');
+    };
+    const link = () => location.origin + location.pathname + '?code=' + $('#share-code').textContent;
+    $('#copy-code').onclick = () => navigator.clipboard.writeText($('#share-code').textContent).then(() => toast('Code copied'));
+    $('#copy-link').onclick = () => navigator.clipboard.writeText(link()).then(() => toast('Link copied'));
+    $('#new-code').onclick = async () => {
+      if (!confirm('Make a new code? Everyone using the old code loses access.')) return;
+      const { data, error } = await sb.rpc('regenerate_share_code');
+      if (error) return toast(error.message);
+      $('#share-code').textContent = data; await loadLibs(); $('#lib-select').value = S.lib.owner; toast('New code created');
+    };
+  }
+  $('#join-btn').onclick = async () => {
+    try {
+      const owner = await joinLibrary($('#join-code').value.trim());
+      await loadLibs(); $('#settings').classList.add('hidden');
+      await setLib(S.libs.find(l => l.owner === owner) || S.libs[0]); toast('Library added');
+    } catch (err) { toast(err.message, 5000); }
+  };
+  $$('[data-leave]').forEach(b => b.onclick = async () => {
+    await sb.from('library_access').delete().eq('viewer', S.user.id).eq('owner', b.dataset.leave);
+    await loadLibs(); $('#settings').classList.add('hidden');
+    if (!S.libs.length) { await sb.auth.signOut(); return showAuth(); }
+    await setLib(S.libs[0]);
+  });
+  $('#signout').onclick = async () => {
+    await sb.auth.signOut(); localStorage.removeItem('mv_lastLib');
+    $('#settings').classList.add('hidden'); showAuth();
+  };
+}
+
+async function renderViewers() {
+  const box = $('#viewers'); if (!box) return;
+  const { data, error } = await sb.rpc('list_viewers');
+  if (error) { box.textContent = 'Run update-v3.sql in Supabase to see this list.'; return; }
+  if (!data.length) { box.textContent = 'Nobody has used your code yet.'; return; }
+  const when = d => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  box.innerHTML = data.map(v => `<div class="viewer">
+      <div class="grow"><b dir="auto">${esc(v.display_name || v.email || 'Guest without a name')}</b>
+        ${v.is_guest ? '<span class="badge">guest</span>' : '<span class="badge subj">account</span>'}
+        ${v.email && v.display_name ? `<div class="muted">${esc(v.email)}</div>` : ''}
+        <div class="muted">Last visit: ${when(v.last_seen)} · first: ${when(v.joined)}</div></div>
+      <button class="btn small danger" data-rmv="${v.viewer}">Remove</button></div>`).join('');
+  $$('[data-rmv]', box).forEach(b => b.onclick = async () => {
+    if (!confirm('Remove this person? They lose access until you give them the code again.')) return;
+    await sb.rpc('remove_viewer', { p_viewer: b.dataset.rmv }); renderViewers();
+  });
+}
+async function renderStorageSection() {
+  const sec = $('#storage-sec'); if (!sec) return;
+  storageCache = null;
+  const st = await storageInfo();
+  if (!st.is_admin) return;
+  sec.classList.remove('hidden');
+  sec.innerHTML = `<label class="label">Big storage (files up to several GB) ${st.r2 ? '✅ switched on' : '⚪ off: files up to 50 MB'}</label>
+    <p style="margin:0 0 8px;font-size:14px">Free 10 GB from Cloudflare R2. Copy the 4 values from your Cloudflare R2 page (see guide) and paste them here. They are stored privately in your database.</p>
+    <input id="r2-acc" placeholder="Account ID" autocomplete="off" style="width:100%;margin-bottom:6px">
+    <input id="r2-bkt" placeholder="Bucket name (e.g. medvault-files)" autocomplete="off" style="width:100%;margin-bottom:6px">
+    <input id="r2-kid" placeholder="Access Key ID" autocomplete="off" style="width:100%;margin-bottom:6px">
+    <input id="r2-sec" type="password" placeholder="Secret Access Key" autocomplete="off" style="width:100%;margin-bottom:6px">
+    <button class="btn primary" id="r2-save">${st.r2 ? 'Replace keys' : 'Switch on big storage'}</button> <span id="r2-msg" class="muted"></span>`;
+  $('#r2-save').onclick = async () => {
+    const v = ['#r2-acc', '#r2-bkt', '#r2-kid', '#r2-sec'].map(x => $(x).value.trim());
+    if (v.some(x => !x)) return toast('Please fill in all 4 boxes');
+    $('#r2-msg').textContent = 'Connecting…';
+    const { error } = await sb.rpc('set_storage_keys', { p_account: v[0], p_bucket: v[1], p_key_id: v[2], p_secret: v[3] });
+    if (error) { $('#r2-msg').textContent = ''; return toast(error.message, 9000); }
+    toast('Big storage is on ✓'); renderStorageSection();
+  };
+}
+async function renderAiKeySection() {
+  const sec = $('#ai-sec'); if (!sec) return;
+  const { data: info, error } = await sb.rpc('ai_key_info');
+  if (error) {
+    sec.innerHTML = `<label class="label">Google AI key</label><div class="msg">The AI is not installed yet: run <b>add-ai.sql</b> in Supabase (SQL Editor → New query → paste → Run).</div>`;
+    return;
+  }
+  if (info.set && !info.is_admin) {
+    sec.innerHTML = `<label class="label">Google AI</label><div style="font-size:14px">✅ The AI is switched on by the site owner.</div>`;
+    return;
+  }
+  sec.innerHTML = `<label class="label">Google AI key ${info.set ? '✅ saved' : '⚠️ not set yet'}</label>
+    <p style="margin:0 0 8px;font-size:14px">Paste your free key from <b>aistudio.google.com</b> → Get API key. It is stored privately in your database. Visitors can use the AI but can never see the key.</p>
+    <div class="row"><input id="ai-key" type="password" placeholder="${info.set ? 'Paste a new key to replace it' : 'Paste your key here (starts with AIza…)'}" autocomplete="off"><button class="btn primary" id="ai-save">Save</button></div>`;
+  $('#ai-save').onclick = async () => {
+    const k = $('#ai-key').value.trim(); if (k.length < 20) return toast('That key looks too short');
+    const { error: e } = await sb.rpc('set_ai_key', { p_key: k });
+    if (e) return toast(e.message, 5000);
+    toast('AI key saved ✓'); renderAiKeySection();
+  };
+}
+
+/* =====================================================================
+   TABS + START
+   ===================================================================== */
+function switchTab(name) {
+  $$('.main-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+}
+$$('.main-tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+(async function start() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const { data: { session } } = await sb.auth.getSession();
+  if (code) {
+    history.replaceState(null, '', location.pathname);
+    $('#code-input').value = code;
+    if (session) {
+      try { const owner = await joinLibrary(code); localStorage.setItem('mv_lastLib', owner); } catch (e) { toast(e.message, 5000); }
+      return enterApp();
+    }
+    showAuth();
+    return $('#code-form').requestSubmit();
+  }
+  if (session) enterApp(); else showAuth();
+})();
+
+})();
+
+</script>
+</body>
+</html>
